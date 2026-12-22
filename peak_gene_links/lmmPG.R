@@ -1,6 +1,6 @@
 
 suppressPackageStartupMessages({
-  #.libPaths("~/project/20231127_DevM/devm_r432/renv/library/R-4.3/x86_64-pc-linux-gnu")
+  #.libPaths("~/project/project1/devm_r432/renv/library/R-4.3/x86_64-pc-linux-gnu")
   library(tidyverse)
   library(lme4)
 })
@@ -133,10 +133,10 @@ lmmPG <- function(object=NULL,
 
 # Test code for lmmPG function
 test_lmmPG <- function() {
-  mdata <- qs::qread("/work/home/project/20231127_DevM/devm_r432/output/HSC.pg_prep/mdata.qs")
-  gm <- qs::qread("/work/home/project/20231127_DevM/devm_r432/output/HSC.pg_prep/gm.qs")
-  pm <- qs::qread("/work/home/project/20231127_DevM/devm_r432/output/HSC.pg_prep/pm.qs")
-  link.list <- qs::qread("/work/home/project/20231127_DevM/devm_r432/output/HSC.pg_prep/cis.g2p_list.qs")
+  mdata <- qs::qread("/work/home/project/project1/devm_r432/output/HSC.pg_prep/mdata.qs")
+  gm <- qs::qread("/work/home/project/project1/devm_r432/output/HSC.pg_prep/gm.qs")
+  pm <- qs::qread("/work/home/project/project1/devm_r432/output/HSC.pg_prep/pm.qs")
+  link.list <- qs::qread("/work/home/project/project1/devm_r432/output/HSC.pg_prep/cis.g2p_list.qs")
 
   # Get the corresponding data.frame from the list:
   links <- as.data.frame(link.list[[1]])[1:10,]
@@ -153,10 +153,10 @@ test_lmmPG <- function() {
 
 # Test code for lmmPG function
 test_lmmPG2 <- function() {
-  mdata <- qs::qread("/work/home/project/20231127_DevM/E2G/lmmPG/GP/mc_mdata.qs")
-  gm <- qs::qread("/work/home/project/20231127_DevM/E2G/lmmPG/GP/mc_gm_scale.qs")
-  pm <- qs::qread("/work/home/project/20231127_DevM/E2G/lmmPG/GP/mc_pm_scale.qs")
-  link.list <- qs::qread("/work/home/project/20231127_DevM/E2G/lmmPG/GP/cis.g2p_list.qs")
+  mdata <- qs::qread("/work/home/project/project1/E2G/lmmPG/GP/mc_mdata.qs")
+  gm <- qs::qread("/work/home/project/project1/E2G/lmmPG/GP/mc_gm_scale.qs")
+  pm <- qs::qread("/work/home/project/project1/E2G/lmmPG/GP/mc_pm_scale.qs")
+  link.list <- qs::qread("/work/home/project/project1/E2G/lmmPG/GP/cis.g2p_list.qs")
 
   # Get the corresponding data.frame from the list:
   links <- as.data.frame(link.list[[1]])[1:10,]

@@ -19,7 +19,7 @@ dim(methy_pro)
 saveRDS(methy_pro, file = here::here("output", DOCNAME, "5mC_promoter_methy.rds"))
 
 # all ATAC peaks
-gr_atac <- readRDS("/work/home/project/20231127_DevM/gwas/sLDSC/atac_peaks/archr_peakSet.rds")
+gr_atac <- readRDS("/work/home/project/project1/gwas/sLDSC/atac_peaks/archr_peakSet.rds")
 methy_atac <- getMeth(bs, regions = gr_atac, type = "raw", what = "perRegion")
 dim(methy_atac)
 saveRDS(methy_atac, file = here::here("output", DOCNAME, "5mC_ATACpeak_methy.rds"))

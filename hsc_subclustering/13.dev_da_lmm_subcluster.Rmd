@@ -109,18 +109,6 @@ de_df_sig <- de_df[de_df$ltsr > 0.9, ]
 table(de_df_sig$celltype)
 ```
 
-HSC-1 peak detected fraction
-
-```{r}
-pm_hsc_1 <- qs::qread(here::here("output/HSC.metacell_subcluster/HSC-1.pm.qs"))
-peak_frac_detected <- Matrix::rowSums(pm_hsc_1 > 0)/ncol(pm_hsc_1)
-df_peak_frac_detected <- data.frame(
-  gene = names(peak_frac_detected),
-  frac_detected = peak_frac_detected
-)
-head(df_peak_frac_detected)
-```
-
 ## Overlap
 
 up
@@ -221,8 +209,10 @@ new_lst <- list(
   HSC_1_dn = dn_lst$HSC_1
 )
 
-p1_venn <- ggVennDiagram(new_lst, force_upset = TRUE, nintersects = 6,
-                         relative_width = .4)
+p1_venn <- ggVennDiagram(new_lst,
+  force_upset = TRUE, nintersects = 6,
+  relative_width = .4
+)
 p1_venn
 
 ggsave2(
@@ -254,15 +244,16 @@ type_colors_semantic <- c(
 dat <- d4p |>
   mutate(
     Type = case_when(
-    gene %in% overlap(venn_y, c("HSC_up", "HSC_1_up")) ~ "Up in both HSC and HSC-1",
-    gene %in% discern(venn_y, "HSC_up") ~ "Up in HSC",
-    gene %in% discern(venn_y, "HSC_1_up") ~ "Up in HSC-1",
-    gene %in% overlap(venn_y, c("HSC_dn", "HSC_1_dn")) ~ "Dn in both HSC and HSC-1",
-    gene %in% discern(venn_y, "HSC_dn") ~ "Dn in HSC",
-    gene %in% discern(venn_y, "HSC_1_dn") ~ "Dn in HSC-1",
-    TRUE ~ "n.s."
-  ),
-  Type = factor(Type, levels = names(type_colors_semantic))) |>
+      gene %in% overlap(venn_y, c("HSC_up", "HSC_1_up")) ~ "Up in both HSC and HSC-1",
+      gene %in% discern(venn_y, "HSC_up") ~ "Up in HSC",
+      gene %in% discern(venn_y, "HSC_1_up") ~ "Up in HSC-1",
+      gene %in% overlap(venn_y, c("HSC_dn", "HSC_1_dn")) ~ "Dn in both HSC and HSC-1",
+      gene %in% discern(venn_y, "HSC_dn") ~ "Dn in HSC",
+      gene %in% discern(venn_y, "HSC_1_dn") ~ "Dn in HSC-1",
+      TRUE ~ "n.s."
+    ),
+    Type = factor(Type, levels = names(type_colors_semantic))
+  ) |>
   slice_sample(prop = 1)
 
 p1_beta_color <- dat |>
@@ -287,22 +278,10 @@ p1_beta <- dat |>
   geom_abline(slope = 1, linetype = "dashed", color = "gray") +
   geom_hline(yintercept = 0, linetype = "dashed", color = "gray") +
   geom_vline(xintercept = 0, linetype = "dashed", color = "gray") +
-  #scale_color_manual(values = type_colors_semantic) +
+  # scale_color_manual(values = type_colors_semantic) +
   guides(color = guide_legend(override.aes = list(size = 5))) +
   labs(x = "Beta of all HSC (ATAC)", y = "Beta of HSC-1 (ATAC)")
 p1_beta
-```
-
-what about detection rate?
-
-```{r fig.width=3, fig.height=4}
-dat |> 
-  left_join(df_peak_frac_detected, by = "gene") |> 
-  ggplot(aes(x = Type, y = peak_frac_detected, fill = Type)) +
-  geom_boxplot(outlier.size = 0.1, outlier.alpha = 0.3) +
-  scale_color_manual(values = type_colors_semantic) +
-  theme(axis.text.x = element_text(angle = 60, hjust = 1),
-        legend.position = "none")
 ```
 
 number of DARs vs. metacell number
@@ -323,7 +302,7 @@ d4p <- data.frame(
   n_mc = n_mc
 )
 
-p_power <- d4p |> 
+p_power <- d4p |>
   ggplot(aes(x = n_mc, y = n_dar)) +
   geom_point() +
   stat_cor() +
@@ -335,9 +314,11 @@ p_power
 ### Align
 
 ```{r fig.width=9, fig.height=3}
-plot_grid(p1_venn, p1_beta, p_power, nrow = 1,
-          rel_widths = c(3, 3, 3),
-          labels="auto")
+plot_grid(p1_venn, p1_beta, p_power,
+  nrow = 1,
+  rel_widths = c(3, 3, 3),
+  labels = "auto"
+)
 
 ggsave2(
   filename = here::here("output", DOCNAME, "HSC-1.vs.HSC-venn-beta-power.pdf"),

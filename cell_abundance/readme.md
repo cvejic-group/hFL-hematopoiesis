@@ -6,7 +6,7 @@ This folder contains analyses of developmental changes in cell composition durin
 
 We used two complementary approaches to quantify cell type abundance changes across developmental stages:
 
-1. **Milo (Spatial abstraction)** - Neighborhood-based differential abundance analysis
+1. **Milo** - Neighborhood-based differential abundance analysis on the WNN graph
 2. **GLMM (Generalized Linear Mixed Model)** - Sample-level differential abundance testing with statistical modeling
 
 ## Files
@@ -17,17 +17,15 @@ We used two complementary approaches to quantify cell type abundance changes acr
 ### `/milo`
 
 - `01.prep_rna.R` - RNA data preprocessing, HVG selection, and Harmony batch correction
-- `01.prep_atac.R` - ATAC data preprocessing with spectral decomposition and Harmony batch correction
+- `01.prep_atac.py` - ATAC data preprocessing with spectral embedding (SnapATAC2) and Harmony batch correction
 - `02.prep_wnn.py` - Weighted Nearest Neighbor integration of RNA and ATAC modalities
 - `03.milo_choose_k_p.py` - Parameter optimization for neighborhood size (k) and sampling proportion (p)
 - `04.prep_milo_input.py` - Preparation of input data for Milo differential abundance testing
-- `05.milo_test_da.py` - Execution of Milo differential abundance testing
-- `06.annotate_nhoods.py` - Annotation of neighborhoods with cell type labels
-- `07.milo_visualization.py` - Visualization of differential abundance results
+- `05.milo_wnn.ipynb` - Neighborhood construction and counting, and Milo differential abundance testing
+- `06.export_nhood_test_res.ipynb` - Annotation of neighborhoods by cell type ("Mixed" below 70%) and donor (donor-specific at 70% or more), and export of the test results
 
 ### `/glmm`
 
-- `Ctype_DA_Poisson_check.Rmd` - Model diagnostics and validation checks (residuals, overdispersion, etc.)
-- `Ctype_DA_Poisson_bySample.Rmd` - Poisson GLMM model fitting with library/donor/batch as random effects and developmental stage/sex as fixed effects
+- `Ctype_DA_Poisson_bySample.Rmd` - Poisson GLMM fitting with PCW (scaled) and sex as fixed effects, random intercepts for library, donor and batch and their interactions with cell type, and a per-cell-type PCW slope
 - `CellTypeCompositionAnalysis.R` - Utility functions for count matrix creation and statistical modeling
 

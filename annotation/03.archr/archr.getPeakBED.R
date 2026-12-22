@@ -60,7 +60,7 @@ if (FALSE) {
 }
 
 # all peaks
-ps <- readRDS("/work/home/project/20231127_DevM/gwas/sLDSC/atac_peaks/archr_peakSet.rds")
+ps <- readRDS("/work/home/project/project1/gwas/sLDSC/atac_peaks/archr_peakSet.rds")
 out <- file.path(bed_dir, "FL_all_peaks.bed")
 gr_to_bed(gr = ps, out = out)
 

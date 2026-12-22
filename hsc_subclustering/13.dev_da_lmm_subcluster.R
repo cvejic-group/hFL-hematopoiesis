@@ -1,4 +1,4 @@
-#/usr/bin/env Rscript
+#!/usr/bin/env Rscript
 
 # R432
 
@@ -25,8 +25,10 @@ for (i in 0:4) {
   stopifnot(all(colnames(Y_scale) == mdata$mc_group))
 
   # linear mixed model
-  res <- LFLMM(Y_scale, mdata[,c("m_frag", "libraryID", "donorID",
-                                 "Sex", "Batch", "PCWsca")], ITRMAX=300)
+  res <- LFLMM(Y_scale, mdata[, c(
+    "m_frag", "libraryID", "donorID",
+    "Sex", "Batch", "PCWsca"
+  )], ITRMAX = 300)
   saveRDS(res, file = here::here("output", DOCNAME, glue("{ct}_lmm_res.rds")))
 
   # de with scale.data
@@ -35,7 +37,7 @@ for (i in 0:4) {
     de <- getBF(Y_scale, res, "PCWsca", DE1 = NA)
     names(de)
     # de df
-    df_de <- data.frame(gene = rownames(de$beta), beta = de$beta[,1], ltsr = de$ltsr[,1]) |>
+    df_de <- data.frame(gene = rownames(de$beta), beta = de$beta[, 1], ltsr = de$ltsr[, 1]) |>
       arrange(-beta)
     saveRDS(de, file = here::here("output", DOCNAME, glue("{ct}_dev_da_lmm.rds")))
     saveRDS(df_de, file = here::here("output", DOCNAME, glue("{ct}_dev_da_lmm_df.rds")))

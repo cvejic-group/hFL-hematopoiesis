@@ -3,7 +3,7 @@
 # usage
 # bash 01.prep_gene_annot.sh celltype
 
-work_dir=~/project/20231127_DevM/gwas/MAGMA_gene
+work_dir=~/project/project1/gwas/MAGMA_gene
 out_dir=$work_dir/gene
 
 # cell from input

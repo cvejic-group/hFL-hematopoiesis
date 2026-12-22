@@ -3,7 +3,7 @@
 # run on Rstudio server 432
 # nohup Rscript 01.prep_rna.R > 01.prep_rna.log &
 
-.libPaths('/work/home/project/20231127_DevM/devm_rproj/renv/library/R-4.3/x86_64-pc-linux-gnu')
+.libPaths('/work/home/project/project1/devm_rproj/renv/library/R-4.3/x86_64-pc-linux-gnu')
 
 library(tidyverse)
 

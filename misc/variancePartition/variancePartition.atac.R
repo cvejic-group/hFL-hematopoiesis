@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 
-# cd ~/project/20231127_DevM/devm_r432
+# cd ~/project/project1/devm_r432
 # nohup Rscript code/variancePartition.atac.R > logs/variancePartition.atac.log &
 
 DOCNAME <- "variancePartition.atac"
@@ -17,7 +17,7 @@ library(Matrix)
 library(variancePartition)
 
 # load
-se <- readRDS("~/project/20231127_DevM/archr_rproj/output/archr_48FL.blood/GroupSE/PeakMatrix.PB_sampleID.rds")
+se <- readRDS("~/project/project1/archr_rproj/output/archr_48FL.blood/GroupSE/PeakMatrix.PB_sampleID.rds")
 se <- as(se, "SingleCellExperiment")
 assays(se)$counts <- assays(se)$PeakMatrix
 se <- logNormCounts(se)
@@ -26,7 +26,7 @@ srat_pb <- RenameAssays(srat_pb, originalexp = "RNA")
 srat_pb
 
 # 1% cell
-peak_fraction <- read_csv("~/project/20231127_DevM/archr_rproj/output/archr_48FL.blood/GroupSE/PeakFractionInCells.tsv")
+peak_fraction <- read_csv("~/project/project1/archr_rproj/output/archr_48FL.blood/GroupSE/PeakFractionInCells.tsv")
 flag_atac <- peak_fraction$Fraction > 0.01
 srat_pb <- srat_pb[flag_atac,]
 srat_pb

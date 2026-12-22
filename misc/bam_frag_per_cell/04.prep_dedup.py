@@ -51,7 +51,7 @@ $path2samtools index -@ $PPN $outdir/${cell}_PCW${pcw}.dedup.bam
 def run():
     """The main function
     """
-    workdir = "/work/home/project/20231127_DevM/sinto"
+    workdir = "/work/home/project/project1/sinto"
     outdir = f"{workdir}/bam_per_cell"
     PPN = 24
     # cells

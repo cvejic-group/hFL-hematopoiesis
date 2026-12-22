@@ -4,17 +4,17 @@
 # conda activate muon
 # nohup python 01.prep_atac.py > 01.prep_atac.log &
 
-import os, sys
-import snapatac2 as snap
-import scanpy as sc
+import sys
+
 import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
+import scanpy as sc
+import snapatac2 as snap
 from harmony import harmonize
 
-
 # input
-adata = sc.read_h5ad('/work/DevM_analysis/01.annotation/11.subclustering/HSC/data/FL_atac_snapatac2.v01.h5ad')
+adata = sc.read_h5ad(
+    "/work/DevM_analysis/01.annotation/11.subclustering/HSC/data/FL_atac_snapatac2.v01.h5ad"
+)
 print(adata, file=sys.stderr)
 
 # dirs
@@ -23,13 +23,13 @@ data_dir = f"{work_dir}/data"
 plot_dir = f"{work_dir}/plots"
 
 # subset
-atac = adata[~adata.obs['PCW'].isin(['Mixed'])].copy()
-atac.obs['anno_wnn_v5'] = atac.obs['anno_wnn_v5'].cat.remove_unused_categories()
-atac.obs['PCW'] = atac.obs['PCW'].cat.remove_unused_categories()
-atac.obs['libraryID'] = atac.obs['libraryID'].cat.remove_unused_categories()
-atac.obs['donorID'] = atac.obs['donorID'].cat.remove_unused_categories()
-atac.obs['sampleID'] = atac.obs['sampleID'].cat.remove_unused_categories()
-atac.obs['Batch'] = atac.obs['Batch'].cat.remove_unused_categories()
+atac = adata[~adata.obs["PCW"].isin(["Mixed"])].copy()
+atac.obs["anno_wnn_v5"] = atac.obs["anno_wnn_v5"].cat.remove_unused_categories()
+atac.obs["PCW"] = atac.obs["PCW"].cat.remove_unused_categories()
+atac.obs["libraryID"] = atac.obs["libraryID"].cat.remove_unused_categories()
+atac.obs["donorID"] = atac.obs["donorID"].cat.remove_unused_categories()
+atac.obs["sampleID"] = atac.obs["sampleID"].cat.remove_unused_categories()
+atac.obs["Batch"] = atac.obs["Batch"].cat.remove_unused_categories()
 
 # slim
 atac.obsm = None
@@ -37,11 +37,12 @@ print(atac, file=sys.stderr)
 
 # spectral
 snap.pp.select_features(atac, n_features=50000)
-snap.tl.spectral(atac) #Default: n_comps=30, weighted_by_sd=True 
+snap.tl.spectral(atac)  # Default: n_comps=30, weighted_by_sd=True
 
 # batch
-atac.obsm["X_harmony"] = harmonize(atac.obsm["X_spectral"][:, :],
-                                   atac.obs, batch_key=['libraryID'])
+atac.obsm["X_harmony"] = harmonize(
+    atac.obsm["X_spectral"][:, :], atac.obs, batch_key=["libraryID", "donorID"]
+)
 atac.obsm["X_harmony"] = np.float64(atac.obsm["X_harmony"])
 
 # umap
@@ -52,4 +53,3 @@ snap.pp.knn(atac, use_rep="X_harmony")
 
 # save
 atac.write_h5ad(f"{data_dir}/FL_atac_clustered.h5ad")
-

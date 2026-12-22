@@ -1,0 +1,163 @@
+---
+title: "HSC.CvsQ.DA"
+---
+
+```{r knitr, include = FALSE}
+DOCNAME <- "HSC.CvsQ.DA"
+dir.create(here::here("output", DOCNAME), showWarnings = FALSE)
+
+NOW <- Sys.time()
+# Time chunks during knitting
+knitr::knit_hooks$set(timeit = function(before) {
+  if (before) {
+    print(paste("Start:", Sys.time()))
+    NOW <<- Sys.time()
+  } else {
+    print(paste("Stop:", Sys.time()))
+    print(Sys.time() - NOW)
+  }
+})
+
+knitr::opts_chunk$set(
+  autodep        = TRUE,
+  cache          = FALSE,
+  cache.lazy     = FALSE,
+  cache.comments = FALSE,
+  echo           = TRUE,
+  error          = FALSE,
+  fig.align      = "center",
+  fig.width      = 10,
+  fig.height     = 8,
+  message        = FALSE,
+  warning        = FALSE,
+  timeit         = TRUE
+)
+```
+
+```{r}
+library(tidyverse)
+
+# plot
+library(scales) # squish(), used by plot_ranef()
+library(ggpubr)
+library(cowplot)
+
+# srat
+library(Seurat)
+
+# model
+library(lme4)
+library(numDeriv)
+```
+
+```{r source, cache = FALSE}
+source(here::here("utils/CellTypeCompositionAnalysis.R"))
+```
+
+## Set up
+
+Load cellmeta
+
+```{r}
+srat <- readRDS("/work/DevM_analysis/05.cellcycle/00.Identify_G0_HSCs/data/FLHSC_withG0label_byBMgset.rds")
+table(srat$G0_label)
+```
+
+keep `PCW != "Mixed"`
+
+```{r}
+srat <- subset(srat, subset = PCW_new != "Mixed")
+srat@meta.data <- droplevels(srat@meta.data)
+srat
+```
+
+Neat
+
+```{r}
+obs_tbl <- srat@meta.data |>
+  rownames_to_column("barcode") |>
+  mutate(G0_label = factor(G0_label, levels = c("G0", "G1", "S", "G2M")))
+
+obs_tbl$PCWsca <- scale(as.integer(as.character(obs_tbl$PCW_new)))
+unique(obs_tbl$PCWsca)
+```
+
+```{r}
+metadata <- obs_tbl |>
+  dplyr::select(sampleID, libraryID, donorID, Sex, PCW = PCW_new, PCWsca, Batch) |>
+  distinct() |>
+  mutate(
+    Sex = factor(Sex, levels = c("M", "F")),
+    Batch = factor(Batch),
+    donorID = factor(donorID)
+  )
+str(metadata)
+```
+
+count table (cell number of each cell type and each sample)
+
+```{r}
+Y <- .make_count_matrix(obs_tbl, "sampleID", "G0_label")
+dim(Y)
+```
+
+input for glmer
+
+```{r}
+input_dbl <- .make_input_for_glmer(Y = Y, metadata_tbl = metadata, colSample = "sampleID")
+head(input_dbl)
+```
+
+## Poisson GLMM
+
+`Ncs ∼ PCW+Sex+(1∣Celltype)+(1∣Library)+(1∣Donor)+(1∣Batch)+(PCW−1∣Celltype)+(1∣Library:Celltype)+(1∣Donor:Celltype)+(1∣Batch:Celltype)`
+
+```{r}
+terms <- c(
+  "PCWsca",
+  "Sex",
+  sprintf("(1|%s)", c("libraryID", "donorID", "Batch")),
+  sprintf("(%s-1|Celltype)", "PCWsca"),
+  sprintf("(1|%s:Celltype)", c("libraryID", "donorID", "Batch"))
+)
+formula_str <- paste(c("I(Y) ~ (1|Celltype)", terms), collapse = "+")
+f <- as.formula(formula_str)
+f
+```
+
+fit
+
+```{r eval=FALSE}
+res4 <- CellTypeCompositionAnalysis2(f = f, data = input_dbl)
+saveRDS(res4, file = here::here("output", DOCNAME, "GLMM.Library_Donor_Batch_asRandom.Sex_asFixed.rds"))
+```
+
+```{r}
+res4 <- readRDS(here::here("output", DOCNAME, "GLMM.Library_Donor_Batch_asRandom.Sex_asFixed.rds"))
+summary(res4$res.prop)
+```
+
+PCW slope per cycling state; LTSR > 0.95 marks a significant change
+
+```{r fig.width=4, fig.height=5}
+plt_gen <- plot_ranef(res4$ranef,
+  vars = list(PCWsca = c("Slope-PCWsca")),
+  celltypes = levels(obs_tbl$G0_label),
+  celltype_order = rev(levels(obs_tbl$G0_label)),
+  highlightLtsr = 0.95
+) +
+  labs(y = NULL) +
+  theme_pubr(legend = "right", base_size = 15) +
+  theme(
+    panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
+    axis.text.x = element_blank()
+  )
+plt_gen
+
+ggsave2(
+  filename = here::here("output", DOCNAME, "Dotplot.Library_Donor_Batch_asRandom.Sex_asFixed.pdf"),
+  width = 4, height = 12
+)
+```
+
+## Session info

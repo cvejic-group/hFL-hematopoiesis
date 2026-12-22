@@ -113,7 +113,7 @@ dat_rna[1:3, 1:3]
 atac
 
 ```{r}
-se <- readRDS("/work/home/project/20231127_DevM/archr_rproj/output/archr_48FL.pro_peak_mat/GroupSE/PeakMatrix.PB_donorID.rds")
+se <- readRDS("/work/home/project/project1/archr_rproj/output/archr_48FL.pro_peak_mat/GroupSE/PeakMatrix.PB_donorID.rds")
 se <- as(se, "SingleCellExperiment")
 assays(se)$counts <- assays(se)$PeakMatrix
 se <- logNormCounts(se)
@@ -165,7 +165,7 @@ df |>
 all peaks
 
 ```{r}
-gr_atac <- readRDS("/work/home/project/20231127_DevM/gwas/sLDSC/atac_peaks/archr_peakSet.rds")
+gr_atac <- readRDS("/work/home/project/project1/gwas/sLDSC/atac_peaks/archr_peakSet.rds")
 gr_atac
 ```
 
@@ -185,7 +185,7 @@ dat_methy[1:3, 1:3]
 atac
 
 ```{r}
-se <- readRDS("/work/home/project/20231127_DevM/archr_rproj/output/archr_48FL/GroupSE/PeakMatrix.PB_donorID.rds")
+se <- readRDS("/work/home/project/project1/archr_rproj/output/archr_48FL/GroupSE/PeakMatrix.PB_donorID.rds")
 se <- as(se, "SingleCellExperiment")
 assays(se)$counts <- assays(se)$PeakMatrix
 se <- logNormCounts(se)

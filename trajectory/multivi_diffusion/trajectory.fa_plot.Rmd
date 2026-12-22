@@ -1,0 +1,277 @@
+---
+title: "trajectory.fa_plot"
+---
+
+```{r knitr, include = FALSE}
+DOCNAME <- "trajectory.fa_plot"
+dir.create(here::here("output", DOCNAME), showWarnings = FALSE)
+
+NOW <- Sys.time()
+# Time chunks during knitting
+knitr::knit_hooks$set(timeit = function(before) {
+  if (before) {
+    print(paste("Start:", Sys.time()))
+    NOW <<- Sys.time()
+  } else {
+    print(paste("Stop:", Sys.time()))
+    print(Sys.time() - NOW)
+  }
+})
+
+knitr::opts_chunk$set(
+  autodep        = TRUE,
+  cache          = FALSE,
+  cache.lazy     = FALSE,
+  cache.comments = FALSE,
+  echo           = TRUE,
+  error          = FALSE,
+  fig.align      = "center",
+  fig.width      = 10,
+  fig.height     = 8,
+  message        = FALSE,
+  warning        = FALSE,
+  timeit         = TRUE
+)
+```
+
+## Set up
+
+```{r}
+library(tidyverse)
+
+# plot
+library(ggrastr)
+
+# patch
+library(patchwork)
+library(cowplot)
+
+# set random seed for reproducibility
+set.seed(12345)
+```
+
+```{r source, cache = FALSE}
+source(here::here("utils/plot.R"))
+theme_set(publ_theme)
+source("/work/DevM_analysis/utils/colors.R")
+```
+
+## Load data
+
+cellmeta
+
+```{r warning=FALSE, message=FALSE}
+mdata <- read_csv("/work/DevM_analysis/01.annotation/11.subclustering/blood/data/FL_wnn_cellmeta.v00.csv") |>
+  dplyr::select(barcode = `...1`, PCW, celltype = anno_wnn_v51) |>
+  filter(PCW != "Mixed") |>
+  mutate(celltype = factor(celltype, levels = c(
+    "HSC", "GP", "Granulocyte",
+    "MEMP-t", "MEMP", "MEP", "MEMP-Mast-Ery", "MEMP-Ery", "Early-Ery", "Late-Ery",
+    "MEMP-MK", "MK", "MastP-t", "MastP", "Mast",
+    "MDP", "Monocyte", "Kupffer", "cDC1", "cDC2", "pDC", "ASDC",
+    "LMPP", "LP", "Cycling-LP", "PreProB", "ProB-1", "ProB-2", "Large-PreB", "Small-PreB", "IM-B",
+    "NK", "ILCP", "T"
+  )))
+table(mdata$celltype, useNA = "ifany")
+```
+
+ForceAtlas plot (PCW 5-7)
+
+```{r warning=FALSE, message=FALSE}
+df_lst <- lapply(5:7, function(x) {
+  fname <- file.path(
+    "/work/DevM_analysis/03.trajectory/diffusion_mvi/data",
+    paste0("FL_PCW", x, "_diffusion_fa_paga.csv")
+  )
+  read_csv(fname)
+})
+df_fa <- do.call(rbind, df_lst)
+```
+
+Neat
+
+```{r}
+df <- mdata |>
+  left_join(df_fa, by = "barcode") |>
+  filter(!is.na(FA_PAGA_1))
+
+# points buried
+table(df$PCW, useNA = "ifany")
+```
+
+## Functions
+
+```{r}
+# plot fa by PCW
+.plot_fa <- function(dat = NULL, pcw = NULL) {
+  x <- pcw
+  set.seed(1)
+  d4p <- dat |>
+    filter(PCW == x) |>
+    sample_frac(1) # points buried
+
+  # Count group sizes and relabel
+  d4p <- d4p |>
+    group_by(celltype) |>
+    mutate(n = n()) |>
+    ungroup() |>
+    mutate(group_label = paste0(as.character(celltype), " (n = ", n, ")"))
+
+  # level and color
+  tmp_df <- d4p |>
+    dplyr::select(celltype, group_label) |>
+    distinct() |>
+    arrange(celltype) |>
+    mutate(celltype = as.character(celltype)) |>
+    mutate(group_color = annot2col[celltype])
+  d4p$group_label <- factor(d4p$group_label, levels = tmp_df$group_label)
+  tmp_color <- setNames(tmp_df$group_color, tmp_df$group_label)
+
+  p <- d4p |>
+    ggplot(aes(x = FA_PAGA_1, y = FA_PAGA_2, color = group_label)) +
+    ggrastr::rasterize(geom_point(size = .8, stroke = 0), dpi = 600) +
+    scale_color_manual(values = tmp_color) +
+    guides(color = guide_legend(override.aes = list(size = 4))) +
+    labs(title = paste0("PCW ", x), color = NULL) +
+    small_axis(label = "MVI-FA", fix_coord = FALSE)
+  return(p)
+}
+
+# plot fa by PCW, highlight one cluster
+.plot_highlight <- function(dat = NULL, pcw = NULL, highlight_group = NULL) {
+  x <- pcw
+  set.seed(1)
+  d4p <- dat |>
+    filter(PCW == x) |>
+    # points buried
+    sample_frac(1)
+  df1 <- d4p |> filter(celltype != highlight_group)
+  df2 <- d4p |> filter(celltype == highlight_group)
+
+  p <- ggplot() +
+    ggrastr::rasterize(geom_point(
+      data = df1, mapping = aes(x = FA_PAGA_1, y = FA_PAGA_2),
+      color = "#CCCCCC", size = .75, stroke = 0
+    ), dpi = 600) +
+    ggrastr::rasterize(geom_point(
+      data = df2, mapping = aes(x = FA_PAGA_1, y = FA_PAGA_2),
+      color = "red", size = .8, stroke = 0
+    ), dpi = 600) +
+    labs(title = paste0("PCW ", x, " ", highlight_group), color = NULL) +
+    small_axis(label = "MVI-FA", fix_coord = FALSE) +
+    theme(legend.position = "none")
+  return(p)
+}
+```
+
+## Plot FA
+
+PCW 5
+
+```{r fig.width=5.2, fig.height=3}
+pcw <- 5
+p <- .plot_fa(dat = df, pcw = pcw)
+p
+
+ggsave2(
+  filename = here::here("output", DOCNAME, paste0("FA-PAGA-Palantir-MVI.PCW", pcw, ".pdf")),
+  width = 5.2, height = 3
+)
+```
+
+PCW 6
+
+```{r fig.width=5.2, fig.height=3}
+pcw <- 6
+p <- .plot_fa(dat = df, pcw = pcw)
+p
+
+ggsave2(
+  filename = here::here("output", DOCNAME, paste0("FA-PAGA-Palantir-MVI.PCW", pcw, ".pdf")),
+  width = 5, height = 3
+)
+```
+
+PCW 7
+
+```{r fig.width=5.2, fig.height=3}
+pcw <- 7
+p <- .plot_fa(dat = df, pcw = pcw)
+p
+
+ggsave2(
+  filename = here::here("output", DOCNAME, paste0("FA-PAGA-Palantir-MVI.PCW", pcw, ".pdf")),
+  width = 5.2, height = 3
+)
+```
+
+## Highlight some groups
+
+Blineage
+
+```{r fig.width=7.4, fig.height=2}
+pcw <- 5
+
+h_1 <- c("HSC", "LP", "PreProB", "ILCP")
+p_lst <- lapply(h_1, function(x) {
+  .plot_highlight(dat = df, pcw = pcw, highlight_group = x)
+})
+
+p <- wrap_plots(p_lst) +
+  plot_layout(ncol = 4)
+p
+
+ggsave2(
+  filename = here::here("output", DOCNAME, paste0("FA-PAGA-Palantir-MVI.PCW", pcw, ".highlight_Blineage.pdf")),
+  width = 7.4, height = 2
+)
+```
+
+Myeloid
+
+```{r fig.width=7.4, fig.height=4}
+pcw <- 5
+h_1 <- c(
+  "MDP",
+  "LMPP", "cDC1", "cDC2",
+  "Monocyte", "Kupffer"
+)
+p_lst <- lapply(h_1, function(x) {
+  .plot_highlight(dat = df, pcw = pcw, highlight_group = x)
+})
+
+p <- wrap_plots(p_lst) +
+  plot_layout(ncol = 4)
+p
+
+ggsave2(
+  filename = here::here("output", DOCNAME, paste0("FA-PAGA-Palantir-MVI.PCW", pcw, ".highlight_Myeloid.pdf")),
+  width = 7.4, height = 4
+)
+```
+
+Erythro
+
+```{r fig.width=7.4, fig.height=2}
+pcw <- 5
+h_1 <- c(
+  "MEMP-t",
+  "MEMP", "MK", "MastP-t"
+)
+p_lst <- lapply(h_1, function(x) {
+  .plot_highlight(dat = df, pcw = pcw, highlight_group = x)
+})
+
+p <- wrap_plots(p_lst) +
+  plot_layout(ncol = 4)
+p
+
+ggsave2(
+  filename = here::here("output", DOCNAME, paste0("FA-PAGA-Palantir-MVI.PCW", pcw, ".highlight_Erythro.pdf")),
+  width = 7.4, height = 2
+)
+```
+
+## Session info
+
+

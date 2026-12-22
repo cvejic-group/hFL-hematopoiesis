@@ -15,31 +15,54 @@ Output:
 """
 
 import argparse
+
 import pandas as pd
 
+
 def parse_args():
-    parser = argparse.ArgumentParser(description="Generate MAGMA .genes.annot using real gene coordinates.")
-    parser.add_argument("--intersect", required=True,
-                        help="Input file: SNP–cCRE–gene file from bedtools intersect")
-    parser.add_argument("--gene-pos", required=True,
-                        help="Gene position file: 4 columns [gene_name, chrom, start, end]")
-    parser.add_argument("--out", required=True,
-                        help="Output MAGMA .genes.annot file")
+    parser = argparse.ArgumentParser(
+        description="Generate MAGMA .genes.annot using real gene coordinates."
+    )
+    parser.add_argument(
+        "--intersect",
+        required=True,
+        help="Input file: SNP–cCRE–gene file from bedtools intersect",
+    )
+    parser.add_argument(
+        "--gene-pos",
+        required=True,
+        help="Gene position file: 4 columns [gene_name, chrom, start, end]",
+    )
+    parser.add_argument("--out", required=True, help="Output MAGMA .genes.annot file")
     return parser.parse_args()
+
 
 def main():
     args = parse_args()
 
     # Load intersect file
     print(f"Reading intersect file: {args.intersect}")
-    df = pd.read_csv(args.intersect, sep="\t", header=None,
-                     names=["snp_chr", "snp_start", "snp_end", "snp_id",
-                            "ccre_chr", "ccre_start", "ccre_end", "gene"])
+    df = pd.read_csv(
+        args.intersect,
+        sep="\t",
+        header=None,
+        names=[
+            "snp_chr",
+            "snp_start",
+            "snp_end",
+            "snp_id",
+            "ccre_chr",
+            "ccre_start",
+            "ccre_end",
+            "gene",
+        ],
+    )
 
     # Load gene position file
     print(f"Reading gene position file: {args.gene_pos}")
-    gene_pos = pd.read_csv(args.gene_pos, sep="\t", header=None,
-                           names=["gene", "chr", "start", "end"])
+    gene_pos = pd.read_csv(
+        args.gene_pos, sep="\t", header=None, names=["gene", "chr", "start", "end"]
+    )
 
     # Remove "chr" prefix if present
     gene_pos["chr"] = gene_pos["chr"].astype(str).str.replace("^chr", "", regex=True)
@@ -48,15 +71,19 @@ def main():
     gene_pos = gene_pos[gene_pos["chr"].isin([str(c) for c in range(1, 23)])].copy()
 
     # Construct CHR:FROM:TO
-    gene_pos["coord"] = gene_pos["chr"] + ":" + gene_pos["start"].astype(str) + ":" + gene_pos["end"].astype(str)
+    gene_pos["coord"] = (
+        gene_pos["chr"]
+        + ":"
+        + gene_pos["start"].astype(str)
+        + ":"
+        + gene_pos["end"].astype(str)
+    )
     gene_pos = gene_pos.set_index("gene")
 
     # Group SNPs by gene
     print("Aggregating SNPs by gene...")
     gene2snps = (
-        df.groupby("gene")["snp_id"]
-        .apply(lambda x: sorted(set(x)))
-        .reset_index()
+        df.groupby("gene")["snp_id"].apply(lambda x: sorted(set(x))).reset_index()
     )
 
     print(f"Writing MAGMA .genes.annot to {args.out}")
@@ -72,6 +99,7 @@ def main():
                 continue
 
     print("Done.")
+
 
 if __name__ == "__main__":
     main()

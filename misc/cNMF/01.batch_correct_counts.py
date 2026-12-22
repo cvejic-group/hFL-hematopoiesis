@@ -12,7 +12,7 @@ import scanpy as sc
 from cnmf import cNMF, Preprocess
 
 # set up
-work_dir = "/work/home/project/20231127_DevM/cNMF"
+work_dir = "/work/home/project/project1/cNMF"
 data_dir = f"{work_dir}/data"
 plot_dir = f"{work_dir}/plots"
 cell = "FL_HSC"

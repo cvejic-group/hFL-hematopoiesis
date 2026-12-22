@@ -1,17 +1,17 @@
 #!/usr/bin/env Rscript
 
 # R432
-# cd ~/project/20231127_DevM/E2G/lmmPG
+# cd ~/project/project1/E2G/lmmPG
 # nohup Rscript 01.prep_pg_data.R > 01.prep_pg_data.log &
 
 # set up
-.libPaths("~/project/20231127_DevM/devm_r432/renv/library/R-4.3/x86_64-pc-linux-gnu")
+.libPaths("~/project/project1/devm_r432/renv/library/R-4.3/x86_64-pc-linux-gnu")
 library(tidyverse)
 library(Seurat)
 
 prep_mc <- function(input_srat=NULL, input_cell=NULL, df_mc=NULL, df_archr=NULL){
   # set up
-  work_dir = "~/project/20231127_DevM/E2G/lmmPG"
+  work_dir = "~/project/project1/E2G/lmmPG"
   out_dir = file.path(work_dir, input_cell)
   dir.create(path = out_dir, showWarnings = FALSE, recursive = TRUE)
 
@@ -30,7 +30,7 @@ prep_mc <- function(input_srat=NULL, input_cell=NULL, df_mc=NULL, df_archr=NULL)
   dim(gm)
 
   # PM
-  pm <- readRDS(file.path("~/project/20231127_DevM/E2G/SCENT", input_cell, "pm.rds"))
+  pm <- readRDS(file.path("~/project/project1/E2G/SCENT", input_cell, "pm.rds"))
   dim(pm)
 
   # mdata
@@ -164,7 +164,7 @@ CreatePeakToGeneList <- function(gm = NULL, pm = NULL,
 prep_pg <- function(input_cell=NULL, mdata=NULL, gm=NULL, pm=NULL){
 
   # set up
-  work_dir <- "~/project/20231127_DevM/E2G/lmmPG"
+  work_dir <- "~/project/project1/E2G/lmmPG"
   out_dir <- file.path(work_dir, input_cell)
   dir.create(path = out_dir, showWarnings = FALSE, recursive = TRUE)
 
@@ -190,11 +190,11 @@ prep_pg <- function(input_cell=NULL, mdata=NULL, gm=NULL, pm=NULL){
 srat_blood <- readRDS("/work/DevM_analysis/01.annotation/11.subclustering/blood/data/FL_rna_clustered.v00.rds")
 
 # metacell group
-df_mc <- read_csv("~/project/20231127_DevM/E2G/metacell/blood_celltype_mc.csv")
+df_mc <- read_csv("~/project/project1/E2G/metacell/blood_celltype_mc.csv")
 head(df_mc)
 
 # nFrags
-df_archr <- read_csv("~/project/20231127_DevM/archr_rproj/output/archr_48FL/archr_cellmeta.csv") |>
+df_archr <- read_csv("~/project/project1/archr_rproj/output/archr_48FL/archr_cellmeta.csv") |>
   mutate(barcode = str_replace(barcode, "#", "_")) |>
   dplyr::select(barcode, nFrags)
 

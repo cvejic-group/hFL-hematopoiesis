@@ -3,7 +3,7 @@
 # usage:
 # bash 02.run_magma.sh cell pheno N
 
-work_dir=~/project/20231127_DevM/gwas
+work_dir=~/project/project1/gwas
 out_dir=$work_dir/MAGMA_gene/result
 
 # cell from input

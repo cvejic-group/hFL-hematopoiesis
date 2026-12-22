@@ -27,8 +27,8 @@ proj
 
 # DMRs
 DSS_DMR <- c(
-  hyperDMR = "/work/home/project/20231127_DevM/DNAm/5mC_DSS_DMR_p005_Up.bed",
-  hypoDMR = "/work/home/project/20231127_DevM/DNAm/5mC_DSS_DMR_p005_Dn.bed"
+  hyperDMR = "/work/home/project/project1/DNAm/5mC_DSS_DMR_p005_Up.bed",
+  hypoDMR = "/work/home/project/project1/DNAm/5mC_DSS_DMR_p005_Dn.bed"
 )
 
 if("DSSDMR" %ni% names(proj@peakAnnotation)){

@@ -30,7 +30,7 @@ proj <- loadArchRProject(path = here::here('output', DOCNAME))
 proj
 
 # gt_pro
-gr_pro <- readRDS("/work/home/project/20231127_DevM/devm_r432/data/cellranger-2020-A-2.0.0.promoter.rds")
+gr_pro <- readRDS("/work/home/project/project1/devm_r432/data/cellranger-2020-A-2.0.0.promoter.rds")
 
 # check
 getAvailableMatrices(ArchRProj = proj)

@@ -121,7 +121,7 @@ peak_anno <- data.frame(peakAnnoAll@anno) |>
 olp
 
 ```{r}
-df_olp <- read_tsv("/work/home/project/20231127_DevM/DNAm/olp.HSC_dev_da.DMR.tsv", col_names = FALSE) |>
+df_olp <- read_tsv("/work/home/project/project1/DNAm/olp.HSC_dev_da.DMR.tsv", col_names = FALSE) |>
   # filter(X6 != ".") |>
   dplyr::select(peak = X4, beta = X5, dmr = X9, dmr_len = X10, dmr_cg = X11, dmr_stat = X12) |>
   mutate(

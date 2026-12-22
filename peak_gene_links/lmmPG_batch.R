@@ -3,8 +3,8 @@
 suppressPackageStartupMessages(library(optparse))
 
 # load script
-#.libPaths("~/project/20231127_DevM/devm_r432/renv/library/R-4.3/x86_64-pc-linux-gnu")
-source("~/project/20231127_DevM/E2G/lmmPG/lmmPG.R")
+#.libPaths("~/project/project1/devm_r432/renv/library/R-4.3/x86_64-pc-linux-gnu")
+source("~/project/project1/E2G/lmmPG/lmmPG.R")
 
 # INPUTS
 option_list = list(

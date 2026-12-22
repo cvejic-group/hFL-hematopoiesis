@@ -1,18 +1,18 @@
 #!/usr/bin/env Rscript
 
 # R432
-# cd ~/project/20231127_DevM/E2G/lmmPG
+# cd ~/project/project1/E2G/lmmPG
 # nohup Rscript 03.make_bedpe.R > 03.make_bedpe.log &
 
 # set up
-.libPaths("~/project/20231127_DevM/devm_r432/renv/library/R-4.3/x86_64-pc-linux-gnu")
+.libPaths("~/project/project1/devm_r432/renv/library/R-4.3/x86_64-pc-linux-gnu")
 library(tidyverse)
 
 quiet <- function(x) suppressMessages(suppressWarnings(x))
 make_bedpe <- function(input_cell=NULL, gene_loc=NULL) {
   print(input_cell)
   # set up
-  work_dir <- "~/project/20231127_DevM/E2G/lmmPG"
+  work_dir <- "~/project/project1/E2G/lmmPG"
   out_dir <- "/work/DevM_analysis/data/E2G/lmmPG"
   # load
   fname <- file.path(work_dir, input_cell, paste0(input_cell, ".lmmPG.tsv"))

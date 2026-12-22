@@ -1,0 +1,151 @@
+---
+title: "HSC.lmmPG"
+---
+
+```{r knitr, include = FALSE}
+DOCNAME <- "HSC.lmmPG"
+dir.create(here::here("output", DOCNAME), showWarnings = FALSE)
+
+NOW <- Sys.time()
+# Time chunks during knitting
+knitr::knit_hooks$set(timeit = function(before) {
+  if (before) {
+    print(paste("Start:", Sys.time()))
+    NOW <<- Sys.time()
+  } else {
+    print(paste("Stop:", Sys.time()))
+    print(Sys.time() - NOW)
+  }
+})
+
+knitr::opts_chunk$set(
+  autodep        = TRUE,
+  cache          = FALSE,
+  cache.lazy     = FALSE,
+  cache.comments = FALSE,
+  echo           = TRUE,
+  error          = FALSE,
+  fig.align      = "center",
+  fig.width      = 10,
+  fig.height     = 8,
+  message        = FALSE,
+  warning        = FALSE,
+  timeit         = TRUE
+)
+```
+
+## Set up
+
+```{r}
+library(tidyverse)
+```
+
+## Load
+
+Peak-gene links from `HSC.01.getPG.sh` (merged); only positive ones are kept
+
+```{r message=FALSE, warning=FALSE}
+df_raw <- read_delim("~/project/project1/E2G/lmmPG/HSC.lmmPG.tsv", delim = " ") |>
+  mutate(
+    padj = p.adjust(p_value, method = "BH"),
+    EG = paste(peak, gene, sep = ":")
+  ) |>
+  filter(beta_atac > 0)
+dim(df_raw)
+```
+
+Gene location
+
+```{r message=FALSE, warning=FALSE}
+genebed_file <- "~/RefData/refdata-cellranger-arc-GRCh38-2020-A-2.0.0/genes/genes_pos.txt"
+gene_loc <- read_tsv(genebed_file, col_names = FALSE) |>
+  dplyr::select(chr2 = X2, left2 = X3, right2 = X4, gene = X1) |>
+  mutate(left2 = left2 - 1)
+```
+
+HSC developmental DEGs and DA peaks
+
+```{r}
+df_de <- readRDS(here::here("output", "HSC.dev_de_lmm", "HSC_lmm_de_time_df.rds")) |>
+  dplyr::select(gene, gene_beta = beta, gene_ltsr = ltsr)
+
+df_da <- readRDS(here::here("output", "HSC.dev_da_lmm_mc_scale", "HSC_dev_da_lmm_df.rds")) |>
+  dplyr::select(peak = gene, peak_beta = beta, peak_ltsr = ltsr)
+```
+
+## FDR 20%
+
+```{r}
+FDR <- 0.2
+
+df <- df_raw |> filter(padj < FDR)
+nrow(df)
+```
+
+Annotate with developmental DE and DA (LTSR > 0.9)
+
+```{r}
+df_anno_de_da <- df |>
+  left_join(df_de, by = "gene") |>
+  left_join(df_da, by = "peak") |>
+  mutate(
+    gene_dev_de = ifelse(gene_ltsr > 0.9, TRUE, FALSE),
+    peak_dev_da = ifelse(peak_ltsr > 0.9, TRUE, FALSE)
+  ) |>
+  dplyr::select(EG, gene, peak, beta_atac,
+    anova_p = p_value, anova_padj = padj,
+    gene_dev_de, gene_dev_de_beta = gene_beta,
+    peak_dev_da, peak_dev_da_beta = peak_beta
+  )
+```
+
+Number of enhancers per gene
+
+```{r}
+numEnhancerPerGene <- df |>
+  group_by(gene) |>
+  summarise(n = n()) |>
+  mutate(REnum = cut(n,
+    breaks = c(1, 2, 3, 4, 5, Inf), labels = c("1", "2", "3", "4", ">=5"),
+    include.lowest = TRUE, right = FALSE
+  ))
+```
+
+## Save
+
+```{r}
+saveRDS(df, file = here::here("output", DOCNAME, "HSC.lmmPG_FDR20.rds"))
+write_csv(df, file = here::here("output", DOCNAME, "HSC.lmmPG_FDR20.csv"))
+
+saveRDS(df_anno_de_da, file = here::here("output", DOCNAME, "HSC.lmmPG_FDR20.anno_de_da.rds"))
+write_csv(df_anno_de_da, file = here::here("output", DOCNAME, "HSC.lmmPG_FDR20.anno_de_da.csv"))
+
+saveRDS(numEnhancerPerGene, file = here::here("output", DOCNAME, "HSC.lmmPG_FDR20.numEnhancerPerGene.rds"))
+write_csv(numEnhancerPerGene, here::here("output", DOCNAME, "HSC.lmmPG_FDR20.numEnhancerPerGene.csv"))
+```
+
+Enhancer-gene links as bedpe
+
+```{r}
+df |>
+  left_join(gene_loc, by = "gene") |>
+  separate(col = "peak", into = c("chr1", "left1", "right1"), sep = "-") |>
+  mutate(
+    left1 = as.numeric(left1),
+    right1 = as.numeric(right1)
+  ) |>
+  filter(chr1 == chr2) |>
+  dplyr::select(chr1, left1, right1, chr2, left2, right2, EG, beta_atac) |>
+  mutate(
+    strand1 = ".", strand2 = ".",
+    distance = abs((right2 + left2) / 2 - (right1 + left1) / 2)
+  ) |>
+  mutate(chr1 = factor(chr1, levels = paste0("chr", c(1:22, "X")))) |>
+  arrange(chr1, left1) |>
+  write_tsv(
+    file = here::here("output", DOCNAME, "HSC.lmmPG_FDR20.bedpe"),
+    col_names = FALSE
+  )
+```
+
+## Session info

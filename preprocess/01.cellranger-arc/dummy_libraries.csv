@@ -1,0 +1,3 @@
+fastqs,sample,library_type
+/path/to/rawfastq/GEX_run,GEX-SAMPLE,Gene Expression
+/path/to/rawfastq/ATAC_run,ATAC-SAMPLE,Chromatin Accessibility

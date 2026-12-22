@@ -45,20 +45,12 @@ for pcw in range(5, 19):
     adata_mvi = scvi.data.organize_multiome_anndatas(adata_paired)
 
     print("Set up multiVI")
-    if (pcw in ["5", "6", "7", "14", "17"]):
-        scvi.model.MULTIVI.setup_anndata(
-            adata_mvi,
-            batch_key="modality",
-            categorical_covariate_keys = ["libraryID", "donorID"],
-            layer = "counts",
-        )
-    else:
-        scvi.model.MULTIVI.setup_anndata(
-            adata_mvi,
-            batch_key="modality",
-            categorical_covariate_keys = ["libraryID"],
-            layer = "counts",
-        )
+    scvi.model.MULTIVI.setup_anndata(
+        adata_mvi,
+        batch_key="modality",
+        categorical_covariate_keys = ["libraryID"],
+        layer = "counts",
+    )
 
     mvi = scvi.model.MULTIVI(
         adata_mvi,

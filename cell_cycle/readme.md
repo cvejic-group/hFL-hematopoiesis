@@ -11,6 +11,7 @@ This folder contains HSC cell-cycle analysis split into two subfolders: quiescen
 - `06.archr.HSC_CvsQ.chromVAR_ChIP_peak.R` and `06.archr.HSC_CvsQ.chromVAR_ChIP_peak.Rmd` - Extends chromVAR analysis to ChIP-derived peak sets.
 - `07.monaLisa_metaplot.R` and `08.monaLisa_metaplot_ALLPeak.R` - Metaplots for promoter and distal regions between q-HSC and c-HSC. They are either from differential peaks, or from all peaks called in HSCs.
 - `09.monaLisa_scatter.R` -  Scatter plot for TF motif enrichment analysis with monaLisa on q-HSC vs c-HSC grouped by promoter and distal.
+- `10.CvsQ.DA_GLMM.Rmd` - Poisson GLMM of HSC cycling-state (G0, G1, S, G2M) abundance over development.
 
 ## `02.Dynamic_CC_modeling`
 

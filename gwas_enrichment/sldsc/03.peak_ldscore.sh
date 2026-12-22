@@ -8,7 +8,7 @@ export OPENBLAS_NUM_THREADS=10
 export MKL_NUM_THREADS=10
 export NUMEXPR_NUM_THREADS=10
 
-work_dir=~/project/20231127_DevM/gwas/sLDSC
+work_dir=~/project/project1/gwas/sLDSC
 peak_dir=$work_dir/atac_peaks
 d=FDR5_LFC1_padding_1k
 

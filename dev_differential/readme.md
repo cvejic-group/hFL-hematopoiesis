@@ -20,8 +20,8 @@ The LMM method was first described by [Young et al. 2021](https://www.nature.com
 
 - `dev_diff_peak`: peak-level differential accessibility analysis, metacell-level modeling, and TF motif enrichment.
   - `HSC.dev_da_metacell.R`: core script
-  - `HSC.dev_da_metacell.Rmd`: peak annotation, functional enrichment and visualization
-  - `HSC.dev_da_CpG.Rmd`: GC content check of differential peaks
+  - `HSC.dev_da_metacell.Rmd`: genomic annotation of all tested peaks, and GO enrichment of the target genes (peak–gene links) of differential peaks
+  - `HSC.dev_da_CpG.Rmd`: C+G and CG content and genomic annotation of tested peaks
   - `HSC.dev_da_monaLisa.Rmd`: TF motif enrichment
   - `HSC.dev_da_plot.Rmd`: visualization
 - `dev_diff_eRegulon`: This folder contains code for developmental differential analysis of HSCs using 

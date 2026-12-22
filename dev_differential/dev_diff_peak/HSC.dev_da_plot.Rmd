@@ -41,36 +41,21 @@ library(tidyverse)
 
 # plot
 library(ggpubr)
-library(scales)
-library(scattermore)
-library(ggrastr)
-library(ggrepel)
 
 # heatmap
 library(ComplexHeatmap)
-library(pheatmap)
 
 # patch
 library(patchwork)
 library(cowplot)
-mytheme <- theme_cowplot(
-  font_size = 10,
-  rel_small = 8 / 10,
-  rel_tiny = 8 / 10,
-  rel_large = 10 / 10
-)
 
 # color
-library(RColorBrewer)
 library(ggsci)
-
-# srat
-library(Seurat)
 
 # TF
 library(SummarizedExperiment)
 library(monaLisa)
-library(ChIPseeker)
+library(BSgenome.Hsapiens.UCSC.hg38)
 library(clusterProfiler)
 
 # set random seed for reproducibility
@@ -79,7 +64,6 @@ set.seed(12345)
 
 ```{r source, cache = FALSE}
 source(here::here("utils/preprocess.R"))
-#source(here::here("utils/markers.R"))
 source(here::here("utils/plot.R"))
 source(here::here("utils/plotMotifHeatmapsRowSplit.R"))
 theme_set(publ_theme)
@@ -87,36 +71,6 @@ source("/work/DevM_analysis/utils/colors.R")
 ```
 
 ## Load data
-
-Load
-
-```{r}
-srat <- qs::qread(here::here("output", "HSC.dev_de_lemur", "srat_rna.qs"))
-srat
-table(srat$PCW, useNA = "ifany")
-```
-
-LMM df
-
-```{r}
-da_res_dir <- "HSC.dev_da_lmm_mc_scale"
-df_de_ln <- readRDS(here::here("output", da_res_dir, "HSC_dev_da_lmm_df.rds"))
-df_de_ln <- df_de_ln[df_de_ln$ltsr > 0.9,]
-table(ifelse(df_de_ln$beta > 0, "up", "dn"))
-```
-
-get peak seq
-
-```{r}
-# DA peak GRanges
-df <- df_de_ln |> 
-  separate("gene", c("chr", "start", "end"))
-peak_da <- makeGRangesFromDataFrame(df, keep.extra.columns = TRUE)
-
-# peak seqs
-peak_seq <- getSeq(BSgenome.Hsapiens.UCSC.hg38, peak_da)
-length(peak_seq)
-```
 
 LMM res with GC content annotation (all tested)
 
@@ -128,17 +82,9 @@ head(df_res)
 monaLisa TF enrich
 
 ```{r}
-se <- readRDS(here::here("output", "HSC.dev_da_monaLisa", "se.rds"))
 se_df <- readRDS(here::here("output", "HSC.dev_da_monaLisa", "HSC_DA_peak_monaLisa_sig_TF.rds"))
 seSel <- readRDS(here::here("output", "HSC.dev_da_monaLisa", "seSel.rds"))
 seSel
-```
-
-monaLisa TF enrich, proximal/distal
-
-```{r}
-se2 <- readRDS(here::here("output", "HSC.dev_da_monaLisa", "se.sep_proximal_distal_limitedTF.rds"))
-se2
 ```
 
 TF motif 2 gene name
@@ -153,13 +99,13 @@ tf_genes
 ## DA peak anno
 
 ```{r , fig.width=1.8, fig.height=3}
-d4p <- df_res |> 
-  group_by(sig, anno) |> 
-  summarise(n = n()) |> 
-  mutate(prop = n/sum(n))
+d4p <- df_res |>
+  group_by(sig, anno) |>
+  summarise(n = n()) |>
+  mutate(prop = n / sum(n))
 d4p
 
-p1 <- d4p |> 
+p1 <- d4p |>
   ggplot(aes(x = sig, y = prop, fill = anno)) +
   geom_col() +
   scale_fill_jco() +
@@ -173,22 +119,28 @@ Fisher
 
 ```{r}
 # Run Fisher test function (same as before)
-run_fisher <- function(df=NULL, annotation = NULL, group = NULL) {
+run_fisher <- function(df = NULL, annotation = NULL, group = NULL) {
   df <- df %>%
-    mutate(sig = as.character(sig),
-           anno = as.character(anno))
-  
+    mutate(
+      sig = as.character(sig),
+      anno = as.character(anno)
+    )
+
   a <- df$n[df$sig == group & df$anno == annotation]
   b <- sum(df$n[df$sig == group & df$anno != annotation])
   c <- df$n[df$sig == "N.S." & df$anno == annotation]
   d <- sum(df$n[df$sig == "N.S." & df$anno != annotation])
-  
-  m <- matrix(c(a,b,c,d), nrow=2, byrow=TRUE,
-              dimnames=list(Group=c(group,"N.S."),
-                            Annotation=c(annotation,"Other")))
-  
-  ft <- fisher.test(m, alternative="two.sided")
-  
+
+  m <- matrix(c(a, b, c, d),
+    nrow = 2, byrow = TRUE,
+    dimnames = list(
+      Group = c(group, "N.S."),
+      Annotation = c(annotation, "Other")
+    )
+  )
+
+  ft <- fisher.test(m, alternative = "two.sided")
+
   tibble(
     p.value = ft$p.value,
     odds.ratio = unname(ft$estimate),
@@ -203,12 +155,12 @@ run_fisher <- function(df=NULL, annotation = NULL, group = NULL) {
 groups <- c("DA-down", "DA-up")
 annos <- unique(d4p$anno)
 
-results <- expand.grid(group = groups, anno = annos) |> 
-  mutate(fisher = map2(anno, group, ~ run_fisher(df = d4p, annotation = .x, group = .y))) |> 
-  unnest(fisher) |> 
+results <- expand.grid(group = groups, anno = annos) |>
+  mutate(fisher = map2(anno, group, ~ run_fisher(df = d4p, annotation = .x, group = .y))) |>
+  unnest(fisher) |>
   mutate(p.adj = p.adjust(p.value, method = "BH"))
 
-results |> 
+results |>
   DT::datatable()
 ```
 
@@ -217,8 +169,8 @@ res <- results %>%
   mutate(
     sig_label = case_when(
       p.adj < 0.001 ~ "***",
-      p.adj < 0.01  ~ "**",
-      p.adj < 0.05  ~ "*",
+      p.adj < 0.01 ~ "**",
+      p.adj < 0.05 ~ "*",
       TRUE ~ ""
     ),
     anno = factor(anno, levels = c("Other", "Distal", "Proximal"))
@@ -227,15 +179,19 @@ res <- results %>%
 p2 <- ggplot(res, aes(x = anno, y = odds.ratio, color = group)) +
   geom_point(position = position_dodge(width = 0.6), size = 3) +
   geom_errorbar(aes(ymin = conf.low, ymax = conf.high),
-                width = 0.2, position = position_dodge(width = 0.6)) +
+    width = 0.2, position = position_dodge(width = 0.6)
+  ) +
   geom_text(aes(label = sig_label),
-            position = position_dodge(width = 0.6),
-            vjust = -1, size = 5) +
+    position = position_dodge(width = 0.6),
+    vjust = -1, size = 5
+  ) +
   geom_hline(yintercept = 1, linetype = "dashed", color = "gray40") +
   scale_y_log10() +
   scale_color_manual(values = c("#476fa9", "#ca3226")) +
-  labs(y = "Odds Ratio (log scale)",
-       x = NULL) +
+  labs(
+    y = "Odds Ratio (log scale)",
+    x = NULL
+  ) +
   theme(legend.position = "top") +
   coord_flip()
 plot_grid(p1, p2, rel_widths = c(1.8, 2))
@@ -251,14 +207,14 @@ ggsave2(
 ```{r fig.width=3, fig.height=3.5}
 cmp_lst <- list(c("DA-down", "DA-up"), c("N.S.", "DA-up"), c("N.S.", "DA-down"))
 
-p1 <- df_res |> 
+p1 <- df_res |>
   ggplot(aes(x = sig, y = c_and_g)) +
   geom_boxplot() +
   stat_compare_means(comparisons = cmp_lst) +
   labs(x = NULL, y = "C + G nucleotide count in peaks") +
   publ_theme +
   theme(axis.text.x = element_text(angle = 60, hjust = 1))
-p2 <- df_res |> 
+p2 <- df_res |>
   ggplot(aes(x = sig, y = cg)) +
   geom_boxplot() +
   stat_compare_means(comparisons = cmp_lst) +
@@ -277,102 +233,61 @@ ggsave2(
 
 ### bin
 
-bin
-
 ```{r}
-df_da <- df_res |> 
+df_da <- df_res |>
   filter(ltsr > 0.9)
 
 bins <- bin(x = df_da$beta, binmode = "equalN", nElement = 1000, minAbsX = NULL)
-df_da$bins <- bins
 table(bins)
 ```
 
-```{r fig.width=10, fig.height=8}
-plotBinDensity(df_da$beta, bins, legend = "right", xlab = "Effect size (LMM beta)")
+```{r fig.width=6, fig.height=4}
+p <- plotBinDensity(df_da$beta, bins, xlab = "Effect size (LMM beta)")
+p
+
+ggsave2(
+  filename = here::here("output", DOCNAME, "HSC.dev_da_plot.monaLisa_bins.pdf"),
+  width = 6, height = 4
+)
 ```
 
 ### TF heatmap
 
-expressed fraction by PCW in HSC
+expressed fraction by PCW in HSC (run once; the saved file is read below)
 
 ```{r eval=FALSE}
-tmp_lst_c <- lapply(levels(srat$PCW), function(x){
+library(Seurat)
+srat <- qs::qread(here::here("output", "HSC.dev_de_lemur", "srat_rna.qs"))
+
+tmp_lst_c <- lapply(levels(srat$PCW), function(x) {
   srat_sub <- subset(srat, subset = PCW == x)
   gm <- srat_sub@assays$RNA$counts
-  return(rowSums(gm > 0)/ncol(gm))
+  return(rowSums(gm > 0) / ncol(gm))
 })
 percent_stats <- do.call(cbind, tmp_lst_c)
 colnames(percent_stats) <- paste0("fraction_expressed_", levels(srat$PCW))
 saveRDS(percent_stats, file = here::here("output", DOCNAME, "geneFracExpressed.HSC_byPCW.rds"))
 ```
 
-Filtering
+Keep motifs whose TFs are expressed in > 5% of HSCs in at least 2 time points
 
 ```{r}
 percent_stats <- readRDS(here::here("output", DOCNAME, "geneFracExpressed.HSC_byPCW.rds"))
-percent_stats <- percent_stats[tf_genes,]
-dim(percent_stats)
+percent_stats <- percent_stats[tf_genes, ]
 
-rowSums(percent_stats >= 0.01)
-sum(rowSums(percent_stats >= 0.01) >= 3)
-sum(rowSums(percent_stats >= 0.01) >= 5)
-sum(rowSums(percent_stats >= 0.05) >= 2)
-sum(rowSums(percent_stats >= 0.05) >= 3)
-sum(rowSums(percent_stats > 0.05) >= 5)
-```
-
-Keep: 5% in at least 2 time points
-
-```{r}
 tf_keep <- rownames(percent_stats)[rowSums(percent_stats > 0.05) >= 2]
-df_motif_keep <- df_motif2gene |> 
-  mutate(tf1_keep = ifelse(tf1 %in% tf_keep, TRUE, FALSE),
-         tf2_keep = ifelse(tf2 %in% tf_keep, TRUE, FALSE)) |> 
-  mutate(motif_keep = tf1_keep & tf2_keep) |> 
+df_motif_keep <- df_motif2gene |>
+  mutate(
+    tf1_keep = ifelse(tf1 %in% tf_keep, TRUE, FALSE),
+    tf2_keep = ifelse(tf2 %in% tf_keep, TRUE, FALSE)
+  ) |>
+  mutate(motif_keep = tf1_keep & tf2_keep) |>
   filter(motif_keep == TRUE)
 dim(df_motif_keep)
+
+seSel <- seSel[rownames(df_motif_keep), ]
+seSel
 ```
-
-Motifs removed
-
-```{r}
-df_motif2gene |> 
-  mutate(tf1_keep = ifelse(tf1 %in% tf_keep, TRUE, FALSE),
-         tf2_keep = ifelse(tf2 %in% tf_keep, TRUE, FALSE)) |> 
-  mutate(motif_keep = tf1_keep & tf2_keep) |> 
-  filter(motif_keep == FALSE)
-```
-
-#### no similarity
-
-maxSig = 10, show_dendrogram = FALSE
-
-```{r fig.width=9, fig.height=7}
-plotMotifHeatmaps(x = seSel, which.plots = c("log2enr", "negLog10Padj"), 
-                  width = 2, cluster = TRUE, maxEnr = 2, maxSig = 10,
-                  show_dendrogram = FALSE,
-                  show_seqlogo = TRUE,
-                  width.seqlogo = 1,
-                  show_bin_legend = TRUE,
-                row_names_gp = gpar(fontsize = 8))
-```
-
-Save (no dend, no seqlogo)
-
-```{r fig.width=9, fig.height=7}
-pdf(here::here("output", DOCNAME, "HSC.dev_da_plot.monaLisa_TF.pdf"), width = 9, height = 7)
-plotMotifHeatmaps(x = seSel, which.plots = c("log2enr", "negLog10Padj"), 
-                  width = 2, cluster = TRUE, maxEnr = 2, maxSig = 10,
-                  show_dendrogram = FALSE,
-                  show_seqlogo = FALSE,
-                  width.seqlogo = 1,
-                  show_bin_legend = TRUE,
-                row_names_gp = gpar(fontsize = 8))
-invisible(dev.off())
-```
-
-#### motif similarity
 
 motif similarity
 
@@ -382,102 +297,72 @@ range(SimMatSel)
 
 # create hclust object, similarity defined by 1 - Pearson correlation
 hcl <- hclust(as.dist(1 - SimMatSel), method = "average")
-```
 
-```{r fig.width=9, fig.height=7}
-plotMotifHeatmaps(x = seSel, which.plots = c("log2enr", "negLog10Padj"), 
-                  width = 2, cluster = hcl, maxEnr = 2, maxSig = 10,
-                  show_dendrogram = TRUE,
-                  show_seqlogo = TRUE,
-                  width.seqlogo = 1,
-                  show_bin_legend = TRUE,
-                row_names_gp = gpar(fontsize = 8))
-```
-
-cut tree?
-
-```{r fig.width=10, fig.height=6}
-cut_tree_h <- .35
-plot(hcl)
-rect.hclust(hcl, h = cut_tree_h)
-```
-
-```{r fig.width=10, fig.height=6}
+# motif clusters shown as row gaps
 cut_tree_h <- .3
-plot(hcl)
-rect.hclust(hcl, h = cut_tree_h)
-```
-
-row split
-
-```{r fig.width=9, fig.height=7}
 cl <- stats::cutree(hcl, h = cut_tree_h)
-
-plotMotifHeatmapsRowSplit(x = seSel, which.plots = c("log2enr", "negLog10Padj"), 
-                  width = 2, cluster = hcl, maxEnr = 2, maxSig = 10,
-                  show_dendrogram = TRUE,
-                  show_seqlogo = TRUE,
-                  width.seqlogo = 1,
-                  show_bin_legend = TRUE,
-                row_names_gp = gpar(fontsize = 8),
-                row_split = cl,
-                row_title = NULL)
 ```
 
 Save (with dend and seqlogo)
 
-```{r fig.width=9, fig.height=7}
+```{r}
 pdf(here::here("output", DOCNAME, "HSC.dev_da_plot.monaLisa_TF_dend.pdf"), width = 9, height = 7)
-plotMotifHeatmapsRowSplit(x = seSel, which.plots = c("log2enr", "negLog10Padj"), 
-                  width = 2, cluster = hcl, maxEnr = 2, maxSig = 10,
-                  show_dendrogram = TRUE,
-                  show_seqlogo = TRUE,
-                  width.seqlogo = 1,
-                  show_bin_legend = TRUE,
-                row_names_gp = gpar(fontsize = 8),
-                row_split = cl,
-                row_title = NULL)
+plotMotifHeatmapsRowSplit(
+  x = seSel, which.plots = c("log2enr", "negLog10Padj"),
+  width = 2, cluster = hcl, maxEnr = 2, maxSig = 10,
+  show_dendrogram = TRUE,
+  show_seqlogo = TRUE,
+  width.seqlogo = 1,
+  show_bin_legend = TRUE,
+  row_names_gp = gpar(fontsize = 8),
+  row_split = cl,
+  row_title = NULL
+)
 invisible(dev.off())
 ```
 
 ### Tables
 
-Filter
+Enrichment of the motifs kept above
 
 ```{r}
-se_df |> 
-  filter(motif_id %in% rownames(df_motif_keep)) |> 
+se_df |>
+  filter(motif_id %in% rownames(df_motif_keep)) |>
   write_tsv(file = here::here("output", DOCNAME, "HSC_DA_peak_monaLisa_sig_TF.filt_by_exp.tsv"))
 ```
 
-percentage of peaks containing enriched motifs
+Percentage of DA peaks containing the kept motifs
 
 ```{r}
+peak_da <- df_da |>
+  separate(peak, c("chr", "start", "end"), remove = FALSE) |>
+  makeGRangesFromDataFrame()
+peak_seq <- getSeq(BSgenome.Hsapiens.UCSC.hg38, peak_da)
+
 pwms <- readRDS(here::here("data/JASPAR2024_pwms.rds"))
 pwms <- pwms[rownames(seSel)]
 
-hits <- findMotifHits(query = pwms, subject = peak_seq,
-                      min.score = 10.0,
-                      BPPARAM = BiocParallel::SerialParam())
-
-TFBSmatrix <- unclass(table(factor(seqnames(hits), levels = seqlevels(hits)),
-                            factor(hits$pwmid, levels = names(TFBSTools::name(pwms)))))
-TFBSmatrix[1:6, 1:6]
+hits <- findMotifHits(
+  query = pwms, subject = peak_seq,
+  min.score = 10.0,
+  BPPARAM = BiocParallel::SerialParam()
+)
+TFBSmatrix <- unclass(table(
+  factor(seqnames(hits), levels = seqlevels(hits)),
+  factor(hits$pwmid, levels = names(TFBSTools::name(pwms)))
+))
+dim(TFBSmatrix)
 ```
 
 ```{r}
-all(rownames(TFBSmatrix) == df_da$peak)
-```
-
-```{r}
-motif_count <- as.data.frame(t(rowsum(TFBSmatrix, group = df_da$sig))) |> 
-  rownames_to_column("motif_id") |> 
-  left_join(se_df |> 
-              dplyr::select(motif_id, motif_name), by = "motif_id") |> 
+n_peak <- table(df_da$sig)
+motif_count <- as.data.frame(t(rowsum((TFBSmatrix > 0) * 1, group = df_da$sig))) |>
+  rownames_to_column("motif_id") |>
+  left_join(se_df |> dplyr::select(motif_id, motif_name), by = "motif_id") |>
   mutate(
-    percent_in_DA_up = `DA-up`/6662 * 100,
-    percent_in_DA_dn = `DA-down`/5211 * 100
-  ) |> 
+    percent_in_DA_up = `DA-up` / n_peak[["DA-up"]] * 100,
+    percent_in_DA_dn = `DA-down` / n_peak[["DA-down"]] * 100
+  ) |>
   dplyr::select(
     motif_id, motif_name,
     count_in_DA_up = `DA-up`,
@@ -486,10 +371,8 @@ motif_count <- as.data.frame(t(rowsum(TFBSmatrix, group = df_da$sig))) |>
     percent_in_DA_dn
   )
 head(motif_count)
-```
 
-```{r}
-motif_count |> 
+motif_count |>
   write_tsv(file = here::here("output", DOCNAME, "HSC_DA_peak_monaLisa_sig_TF.motif_count_pct.tsv"))
 ```
 
@@ -501,14 +384,16 @@ dotplot, simiplified GO-BP
 cg.BP <- readRDS(here::here("output", "HSC.dev_da_mcScale", "HSC_lmm_da_time.ORA_GOBP_by_PG.rds"))
 s_cg.BP <- simplify(cg.BP, cutoff = 0.5)
 
-p <- dotplot(s_cg.BP, showCategory = 10) + 
+p <- dotplot(s_cg.BP, showCategory = 10) +
   scale_y_discrete(labels = function(x) str_wrap(x, width = 40), position = "right") +
   scale_x_discrete(labels = c("DA-up", "DA-down")) +
   labs(x = NULL) +
   publ_theme +
-  theme(axis.text.x = element_text(angle = 60, hjust = 1),
-        axis.line = element_blank(),
-        panel.border = element_rect(colour = "black", fill=NA, size = .5))
+  theme(
+    axis.text.x = element_text(angle = 60, hjust = 1),
+    axis.line = element_blank(),
+    panel.border = element_rect(colour = "black", fill = NA, size = .5)
+  )
 p
 
 ggsave2(

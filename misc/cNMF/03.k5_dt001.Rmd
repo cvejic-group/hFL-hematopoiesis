@@ -93,7 +93,7 @@ source(here::here("utils/adjusted_neighborhood_scoring.R"))
 cnmf results
 
 ```{r}
-data_dir <- "~/project/20231127_DevM/cNMF/data/FL_HSC"
+data_dir <- "~/project/project1/cNMF/data/FL_HSC"
 usage_file <- file.path(data_dir, "FL_HSC.usages.k_5.dt_0_01.consensus.txt")
 spectra_score_file <- file.path(data_dir, "FL_HSC.gene_spectra_score.k_5.dt_0_01.txt")
 

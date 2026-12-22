@@ -4,7 +4,7 @@
 # nohup Rscript 01.intg_rna_clean.R > 01.intg_rna_clean.log &
 
 
-.libPaths('/work/home/project/20231127_DevM/devm_rproj/renv/library/R-4.3/x86_64-pc-linux-gnu')
+.libPaths('/work/home/project/project1/devm_rproj/renv/library/R-4.3/x86_64-pc-linux-gnu')
 
 library(tidyverse)
 

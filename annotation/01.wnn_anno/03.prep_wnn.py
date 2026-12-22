@@ -81,7 +81,7 @@ def run_dge(mdata=None, group=None, outdir=None):
 
 
 # variables
-work_dir = '/work/home/project/20231127_DevM/multiome_wnn'
+work_dir = '/work/home/project/project1/multiome_wnn'
 run = 'multiome_48FL'
 
 # outdir
@@ -95,12 +95,12 @@ if not os.path.exists(f"{outdir}/plots/"):
 
 # set up
 rna = sc.read_h5ad(
-    "/work/home/project/20231127_DevM/devm_rproj/output/intg_rna_48FL.00/rna_clustered.v00.h5ad"
+    "/work/home/project/project1/devm_rproj/output/intg_rna_48FL.00/rna_clustered.v00.h5ad"
 )
 print(rna, file=sys.stderr)
 
 atac = sc.read_h5ad(
-    "/work/home/project/20231127_DevM/snapatac/atac_clustered.v00.h5ad"
+    "/work/home/project/project1/snapatac/atac_clustered.v00.h5ad"
 )
 print(atac, file=sys.stderr)
 

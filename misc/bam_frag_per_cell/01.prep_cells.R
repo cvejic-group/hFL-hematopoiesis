@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 
-.libPaths('/work/home/project/20231127_DevM/devm_rproj/renv/library/R-4.3/x86_64-pc-linux-gnu')
+.libPaths('/work/home/project/project1/devm_rproj/renv/library/R-4.3/x86_64-pc-linux-gnu')
 
 library(tidyverse)
 
@@ -11,7 +11,7 @@ cellmeta <- read.csv("/work/DevM_analysis/01.annotation/10.integration_joint_cle
 
 
 # out
-out_dir <- "/work/home/project/20231127_DevM/sinto/bam_per_lib"
+out_dir <- "/work/home/project/project1/sinto/bam_per_lib"
 for (lib in unique(cellmeta$libraryID)) {
   dir.create(file.path(out_dir, lib), showWarnings = FALSE)
   cellmeta %>%

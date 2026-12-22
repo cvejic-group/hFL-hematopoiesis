@@ -2,7 +2,7 @@
 
 # nohup bash 00.run_munge.sh >> 00.run_munge.log &
 
-work_dir=~/project/20231127_DevM/gwas
+work_dir=~/project/project1/gwas
 data_dir=/work/DevM_analysis/data/gwas_results/MungeSumstats_GRCh37/ldsc_munge_ready
 out_dir=$work_dir/sLDSC/munge_sumstats
 

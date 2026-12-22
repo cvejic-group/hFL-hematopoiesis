@@ -88,12 +88,6 @@ def prep_wnn(mdata=None, rna_rep='X_harmony', atac_rep='X_harmony', L2norm=False
     n_obs = mdata.n_obs
     if n_obs > 500:
         mu.pp.neighbors(mdata, **kwargs)
-    elif n_obs < 500 & n_obs > 200:
-        mu.pp.neighbors(mdata, n_neighbors=10, n_multineighbors=100, **kwargs)
-    elif n_obs < 200 & n_obs > 100:
-        mu.pp.neighbors(mdata, n_neighbors=10, n_multineighbors=50, **kwargs)
-    elif n_obs < 100 & n_obs > 50:
-        mu.pp.neighbors(mdata, n_neighbors=5, n_multineighbors=30, **kwargs)
     else:
         mu.pp.neighbors(mdata, n_neighbors=5, n_multineighbors=10, **kwargs)
     return(mdata)

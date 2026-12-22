@@ -1,12 +1,12 @@
 library(tidyverse)
 
-sam_info <- read_csv("~/project/20231127_DevM/sam_info.csv")
+sam_info <- read_csv("~/project/project1/sam_info.csv")
 samples <- sam_info$Sample
 
 # collect outputs
 df_doublet_lst <- lapply(samples, function(i){
   message(i)
-  data_dir = "~/project/20231127_DevM/scDblFinder"
+  data_dir = "~/project/project1/scDblFinder"
   fname <- file.path(data_dir, paste0(i, ".csv"))
   read_csv(fname) |>
     mutate(barcode = paste0(i, "_", barcode))
@@ -16,7 +16,7 @@ write_csv(df_doublet, file = "scDblFinder_out_mergerd.csv")
 
 # sample level summary
 df_lst = lapply(1:length(samples), function(i) {
-  data_dir = "~/project/20231127_DevM/scDblFinder"
+  data_dir = "~/project/project1/scDblFinder"
   df = df_doublet_lst[[i]] %>%
     mutate(predicted_doublet = case_when(
       scDblFinder.class == "singlet" ~ FALSE,

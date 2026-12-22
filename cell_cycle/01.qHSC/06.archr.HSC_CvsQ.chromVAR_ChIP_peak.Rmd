@@ -71,7 +71,7 @@ library(ArchR)
 ```
 
 ```{r source, cache = FALSE}
-source("/work/home/project/20231127_DevM/devm_r432/utils/plot.R")
+source("/work/home/project/project1/devm_r432/utils/plot.R")
 print(1)
 range01 <- function(x) {
   (x - min(x)) / (max(x) - min(x))

@@ -1,38 +1,24 @@
-# HSC Subclustering
+# HSC subclustering
 
-This folder contains the HSC-focused subclustering pipeline for fetal liver multiomic data. It includes RNA preprocessing, ATAC preprocessing, weighted nearest neighbor integration, multiVI modeling, cluster quality checks, and differential analysis support.
-
-## Main scripts
-
-- `01.prep_rna.R` — preprocess RNA counts, normalization, and prepare HSC RNA data
-
-- `02.prep_atac.py` — preprocess ATAC counts, QC, dimension reduction
-
-- `03.run_wnn.py` — integrate RNA and ATAC data with weighted nearest neighbors
-
-- `04.run_multivi.py` — train multiVI on paired RNA/ATAC
-
-- `05.basic_check.ipynb` — initial QC and data checks
-
-- `06.choose_resolution.ipynb` — choose clustering resolution
-
-- `07.ROGUE.R`: calculate ROGUE cluster purity metrics using RNA counts for several Leiden resolutions
-
-- `08.plot_top_deg.ipynb` — plot top differential genes
-
-- `09.composition_basic.Rmd` — composition analysis report
-
-- `10.composition_milo/` prepares HSC data for Milo differential abundance testing after excluding samples with uncertain pcw information
-  - `01.prep_atac.py` — ATAC preprocessing, Harmony batch correction, UMAP, and KNN.
-  - `02.prep_wnn.py` — build WNN MuData, add HSC-specific subcluster labels, save `.h5mu`.
-  - `03.milo_choose_k_p.py` — optimize Milo neighborhood parameters `k` and `p` via neighborhood size distributions.
-  - `04.prep_milo_input.py` — export `adata_4_milo.h5ad` for Milo input.
-  - `05.milo_wnn.ipynb` — run Milo test
-  - `06.export_nhood_test_res.ipynb` — export the results as table
-
-- `11.compsotion_Poisson.Rmd` — Poisson composition modeling
-
-- `12.dev_de_lmm_subcluster.R` and `12.dev_de_lmm_subcluster.Rmd`: run differential gene expression analysis per subcluster.
-
-- `13.dev_da_lmm_subcluster.R` and `13.dev_da_lmm_subcluster.Rmd`: run differential accessible peak analysis per subcluster.
-
+- `01.prep_rna.R`: RNA preprocessing
+- `02.prep_atac.py`: ATAC preprocessing
+- `03.run_wnn.py`: WNN integration of RNA and ATAC
+- `04.run_multivi.py`: MultiVI on paired RNA/ATAC
+- `05.basic_check.ipynb`: QC checks
+- `06.choose_resolution.ipynb`: choice of clustering resolution
+- `07.ROGUE.R`: ROGUE cluster purity for several Leiden resolutions
+- `08.plot_top_deg.ipynb`: top marker genes
+- `09.composition_basic.Rmd`: subcluster composition
+- `10.composition_milo/`: Milo differential abundance, excluding samples with uncertain PCW
+  - `01.prep_atac.py`, `01.prep_rna.R`: preprocessing, Harmony, UMAP and kNN
+  - `02.basic_check.ipynb`: checks
+  - `02.prep_wnn.py`: WNN MuData with subcluster labels
+  - `03.milo_choose_k_p.py`: choice of Milo `k` and `p`
+  - `04.prep_milo_input.py`: Milo input
+  - `05.milo_wnn.ipynb`: Milo test
+  - `06.export_nhood_test_res.ipynb`: results table
+- `11.compsotion_Poisson.Rmd`: Poisson composition model
+- `12.dev_de_lmm_subcluster.R`, `12.dev_de_lmm_subcluster.Rmd`: developmental DE genes per subcluster
+- `13a.get_mc_bySample.py`: metacells per sample within each subcluster (uses `get_metacell_wnn.py` in this folder)
+- `13b.metacell_subcluster.R`: metacell peak matrices per subcluster
+- `13.dev_da_lmm_subcluster.R`, `13.dev_da_lmm_subcluster.Rmd`: developmental DA peaks per subcluster

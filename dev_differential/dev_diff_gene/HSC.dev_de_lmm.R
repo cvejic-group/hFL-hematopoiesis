@@ -1,7 +1,7 @@
 #/usr/bin/env Rscript
 
 # R432
-# cd ~/project/20231127_DevM/devm_r432
+# cd ~/project/project1/devm_r432
 # nohup Rscript code/HSC.dev_de_lmm.R > logs/HSC.dev_de_lmm.log &
 
 library(tidyverse)

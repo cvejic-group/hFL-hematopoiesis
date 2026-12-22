@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 
-# cd ~/project/20231127_DevM/devm_r432
+# cd ~/project/project1/devm_r432
 # nohup Rscript code/05.get_rna_pb_by_donor.R
 
 DOCNAME <- "RNA.pb_by_donor"

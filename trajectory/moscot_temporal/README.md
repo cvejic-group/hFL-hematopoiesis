@@ -8,11 +8,7 @@
 ## Scripts
 
 * 1.Moscot_FL_allPCW.ipynb:
-    * Solve the temporal problem on the multiVI space (01.annotation/08.integration_joint_multiVI)
-    * Generate heatmaps and other plots of the results
+    * Solve the temporal problem on the multiVI space (02.abundance/Milo_FL_PCW250401/data/FL_multiVI.h5ad)
+    * Export the forward cell-transition matrices between successive PCWs
 * 2.Summary_barplot.R:
     * Generate a summary barplot used for final figure
-
-
-
-

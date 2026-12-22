@@ -1,0 +1,103 @@
+---
+title: "gwas.magma_analysis"
+---
+
+```{r knitr, include = FALSE}
+DOCNAME <- "gwas.magma_analysis"
+dir.create(here::here("output", DOCNAME), showWarnings = FALSE)
+
+NOW <- Sys.time()
+# Time chunks during knitting
+knitr::knit_hooks$set(timeit = function(before) {
+  if (before) {
+    print(paste("Start:", Sys.time()))
+    NOW <<- Sys.time()
+  } else {
+    print(paste("Stop:", Sys.time()))
+    print(Sys.time() - NOW)
+  }
+})
+
+knitr::opts_chunk$set(
+  autodep        = TRUE,
+  cache          = FALSE,
+  cache.lazy     = FALSE,
+  cache.comments = FALSE,
+  echo           = TRUE,
+  error          = FALSE,
+  fig.align      = "center",
+  fig.width      = 10,
+  fig.height     = 8,
+  message        = FALSE,
+  warning        = FALSE,
+  timeit         = TRUE
+)
+```
+
+## Load libs
+
+```{r message=FALSE, warning=FALSE}
+library(tidyverse)
+library(ggrepel)
+library(Seurat)
+library(clusterProfiler)
+library(org.Hs.eg.db)
+
+set.seed(12345)
+```
+
+```{r source, cache = FALSE}
+source(here::here("utils/preprocess.R"))
+source(here::here("utils/plot.R"))
+source(here::here("utils/gwas_enrichment.R"))
+theme_set(publ_theme)
+```
+
+## MAGMA gene
+
+Significant genes: BH-adjusted P < 0.05
+
+```{r}
+res_dir <- "~/project/project1/gwas/MAGMA_gene/result"
+cell <- "NK"
+phenos <- c("ra_finn", "ra_GCST90132223", "dermatitiseczema_finn")
+
+res_lst <- lapply(phenos, function(pheno) {
+  fname <- file.path(res_dir, paste0(pheno, "_", cell, "_cCRE_analysis.genes.out"))
+  plot_magma_Manhattan(fname)
+})
+names(res_lst) <- paste0(phenos, "_", cell)
+sapply(res_lst, function(res) nrow(res$df))
+```
+
+ORA
+
+```{r eval=FALSE}
+for (out_prefix in names(res_lst)) {
+  geneList <- UpdateSymbolList(res_lst[[out_prefix]]$df$GENE, verbose = FALSE)
+  geneList_id <- bitr(geneList, fromType = "SYMBOL", toType = c("ENTREZID"), OrgDb = "org.Hs.eg.db") |>
+    pull(ENTREZID)
+
+  ego <- enrichGO(geneList_id,
+    OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
+    pvalueCutoff = 0.01, qvalueCutoff = 0.05, readable = TRUE
+  )
+  as.data.frame(ego) |>
+    write_tsv(here::here("output", DOCNAME, paste0(out_prefix, ".magma_gene_ORA_GOBP.tsv")))
+  s_ego <- simplify(ego, cutoff = 0.5)
+  saveRDS(s_ego, file = here::here("output", DOCNAME, paste0(out_prefix, ".magma_gene_ORA_GOBP.simplify.rds")))
+}
+```
+
+Save significant genes
+
+```{r}
+for (out_prefix in names(res_lst)) {
+  df <- res_lst[[out_prefix]]$df
+  df$GENE_NEW <- UpdateSymbolList(df$GENE, verbose = FALSE)
+  saveRDS(df, file = here::here("output", DOCNAME, paste0(out_prefix, ".magma_gene.rds")))
+  write_tsv(df, here::here("output", DOCNAME, paste0(out_prefix, ".magma_gene.tsv")))
+}
+```
+
+## Session info

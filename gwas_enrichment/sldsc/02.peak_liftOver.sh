@@ -2,7 +2,7 @@
 
 # nohup bash 02.peak_liftOver.sh > 02.peak_liftOver.log &
 
-work_dir=~/project/20231127_DevM/gwas/sLDSC
+work_dir=~/project/project1/gwas/sLDSC
 peak_dir=$work_dir/atac_peaks
 
 d=FDR5_LFC1_padding_1k

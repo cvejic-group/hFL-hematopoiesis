@@ -143,7 +143,7 @@ head(df_numByPCW)
 
 ```{r}
 # broad celltypes
-cell_group <- read_tsv("/work/home/project/20231127_DevM/devm_r432/data/anno_wnn_v51_TO_broad.tsv") |>
+cell_group <- read_tsv("/work/home/project/project1/devm_r432/data/anno_wnn_v51_TO_broad.tsv") |>
   mutate(cell2 = case_when(
     celltype == "HSC" ~ "HSC",
     celltype == "MEM" ~ "Meg-Ery-Mast",

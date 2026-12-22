@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 
-# cd ~/project/20231127_DevM/devm_r432
+# cd ~/project/project1/devm_r432
 # nohup Rscript code/variancePartition.rna.R > logs/variancePartition.rna.log &
 
 DOCNAME <- "variancePartition.rna"

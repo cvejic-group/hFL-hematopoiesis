@@ -28,14 +28,14 @@ proj
 getAvailableMatrices(proj)
 
 # re-add peak mat
-peaks <- readRDS("/work/home/project/20231127_DevM/gwas/sLDSC/atac_peaks/archr_peakSet.rds")
+peaks <- readRDS("/work/home/project/project1/gwas/sLDSC/atac_peaks/archr_peakSet.rds")
 proj <- addPeakSet(ArchRProj = proj, peakSet = peaks, force = TRUE)
 proj <- addPeakMatrix(proj, force = TRUE)
 
 # HSC_CvsQ diff. peaks
 HSC_CvsQ <- c(
-  G0up = "/work/home/project/20231127_DevM/HSC.CvsQ.peaks/G0_up.bed",
-  G0dn = "/work/home/project/20231127_DevM/HSC.CvsQ.peaks/G0_dn.bed"
+  G0up = "/work/home/project/project1/HSC.CvsQ.peaks/G0_up.bed",
+  G0dn = "/work/home/project/project1/HSC.CvsQ.peaks/G0_dn.bed"
 )
 
 if("HSC_CvsQ" %ni% names(proj@peakAnnotation)){

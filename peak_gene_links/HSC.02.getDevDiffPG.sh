@@ -10,13 +10,13 @@ source ~/software/anaconda3/bin/activate
 conda activate R432
 
 celltype=HSC
-work_dir=/work/home/project/20231127_DevM/E2G/lmmPG/$celltype
+work_dir=/work/home/project/project1/E2G/lmmPG/$celltype
 cd $work_dir
 
 # TIME
-input=~/project/20231127_DevM/devm_r432/output/HSC.pg_prep/obj_lst.qs
+input=~/project/project1/devm_r432/output/HSC.pg_prep/obj_lst.qs
 outdir=$work_dir/PG_DevDiff
 if [ ! -d $outdir ]; then mkdir -p $outdir; fi
-Rscript ~/project/20231127_DevM/E2G/lmmPG/lmmPG_batch.R -n $SLURM_ARRAY_TASK_ID -i $input -o $outdir --time
+Rscript ~/project/project1/E2G/lmmPG/lmmPG_batch.R -n $SLURM_ARRAY_TASK_ID -i $input -o $outdir --time
 
 

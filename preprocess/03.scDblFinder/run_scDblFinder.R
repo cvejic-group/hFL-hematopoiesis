@@ -27,7 +27,7 @@ message(sam)
 data_dir <- "~/data/cellranger-arc"
 
 # output dir
-work_dir = "~/project/20231127_DevM/scDblFinder"
+work_dir = "~/project/project1/scDblFinder"
 
 # build seurat obj (cellranger-arc output)
 counts <- Read10X_h5(file.path(data_dir, cr, "filtered_feature_bc_matrix.h5"))

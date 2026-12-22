@@ -3,7 +3,7 @@
 # nohup bash 02.run_cNMF.sh >> logs/02.run_cNMF.log &
 
 # set up
-work_dir=$HOME/project/20231127_DevM/cNMF
+work_dir=$HOME/project/project1/cNMF
 data_dir=$work_dir/data
 plot_dir=$work_dir/plots
 cell=FL_HSC
@@ -14,11 +14,11 @@ conda activate cNMF
 
 input=$data_dir/${cell}_batchcorrect
 
-cnmf prepare --seed 14 --n-iter 100 --seed 14 -k `seq 2 30` --output-dir $data_dir --name $cell -c $input.Corrected.HVG.Varnorm.h5ad --genes-file $input.Corrected.HVGs.txt --tpm $input.TP10K.h5ad
+cnmf prepare --seed 14 --n-iter 100 -k {2..30} --output-dir "$data_dir" --name "$cell" -c "$input.Corrected.HVG.Varnorm.h5ad" --genes-file "$input.Corrected.HVGs.txt" --tpm "$input.TP10K.h5ad"
 
 # limit BLAS thread usage for cnmf thread
 # otherwise each cnmf will use 8 threads (CPU cores)
-OMP_NUM_THREADS=8 parallel -j 4 cnmf factorize --output-dir $data_dir --name $cell --worker-index {} ::: {0..3}
+OMP_NUM_THREADS=8 parallel -j 4 cnmf factorize --output-dir "$data_dir" --name "$cell" --worker-index {} --total-workers 4 ::: {0..3}
 
 # --skip-completed-runs not working
 OMP_NUM_THREADS=16 cnmf combine --output-dir $data_dir --name $cell
