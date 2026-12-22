@@ -9,7 +9,7 @@ def main():
     c=json.loads(Path(a.config).read_text());work=Path(c["work_dir"]).expanduser().resolve()
     def run(cmd):print(cmd,flush=True);subprocess.run(list(map(str,cmd)),check=True)
     # Convert each disomy replicate independently; do not pool the donors.
-    for sample in ("16216","17759"):
+    for sample in ("library1","library2"):
         # Step 01 produces one BAM after duplicate removal across all its lanes.
         bams=list((work/"hicup"/sample/"output").glob("*.hicup.bam"))
         if len(bams)!=1:raise ValueError(f"Expected one library-deduplicated HiCUP BAM for {sample}; found {len(bams)}")

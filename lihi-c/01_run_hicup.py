@@ -16,14 +16,14 @@ def main():
     seen=set()
     for r in rows:
         sample=r["sample"]
-        if sample not in {"16216","17759"}:raise ValueError(f"Disomy donors only: {sample}")
+        if sample not in {"library1","library2"}:raise ValueError(f"Disomy donors only: {sample}")
         pair=[Path(r[k]).expanduser().resolve() for k in ("r1","r2")]
         for f in pair:
             if not f.is_file() or not f.stat().st_size:raise ValueError(f"Missing/empty FASTQ: {f}")
             if f in seen:raise ValueError(f"Repeated FASTQ: {f}")
             seen.add(f)
         groups.setdefault(sample,[]).append(pair)
-    if set(groups)!={"16216","17759"}:raise ValueError("Provide both disomy libraries")
+    if set(groups)!={"library1","library2"}:raise ValueError("Provide both disomy libraries")
     # --check-only validates paths without starting alignment or writing outputs.
     if a.check_only:
         print("Validated FASTA and manifest:", {k:len(v) for k,v in groups.items()});return

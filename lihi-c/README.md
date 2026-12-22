@@ -1,6 +1,6 @@
 # Disomy Hi-C analysis
 
-These scripts process the two disomy libraries, **16216 and 17759**, and produce the interaction calls, QC tables and figures.
+These scripts process the two disomy libraries, **library1 and library2**, and produce the interaction calls, QC tables and figures.
 
 Run them in this order:
 

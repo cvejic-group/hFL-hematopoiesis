@@ -8,14 +8,14 @@ suppressPackageStartupMessages({
 # Read the HiCUP output root and the directory for QC tables and figures.
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) < 2L) {
-  stop("Usage: 04_library_qc.R <hicup_runs_dir> <output_dir> [16216 17759]")
+  stop("Usage: 04_library_qc.R <hicup_runs_dir> <output_dir> [library1 library2]")
 }
 base_dir <- normalizePath(args[1], mustWork = TRUE)
 outdir <- args[2]
 samples <- if (length(args) > 2L) args[3:length(args)] else {
-  c("16216", "17759")
+  c("library1", "library2")
 }
-if (length(samples) != 2L || !setequal(samples, c("16216", "17759"))) stop("Use both disomy libraries only")
+if (length(samples) != 2L || !setequal(samples, c("library1", "library2"))) stop("Use both disomy libraries only")
 dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 
 # Accept known HiCUP column spellings and require nonnegative numeric counts.

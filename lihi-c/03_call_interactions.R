@@ -5,7 +5,7 @@ suppressPackageStartupMessages({library(HiCDCPlus);library(data.table);library(g
 a <- commandArgs(TRUE)
 if(length(a)<3L) stop("Usage: Rscript 03_call_interactions.R input.hic outdir sample [cores=4] [Dmax_bp=package_default]")
 hic <- normalizePath(a[1],mustWork=TRUE);out <- a[2];sample <- a[3]
-if(!sample %in% c("16216","17759","16216_17759")) stop("Disomy sample labels only")
+if(!sample %in% c("library1","library2","library1_library2")) stop("Disomy sample labels only")
 cores <- if(length(a)>=4L) as.integer(a[4]) else 4L
 if(is.na(cores)||cores<1L) stop("cores must be positive")
 # Keep historical package defaults unless an explicit distance limit is supplied.

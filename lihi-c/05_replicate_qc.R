@@ -11,16 +11,16 @@ library(scales)
 # Parameters
 # ----------------------------------------------------------
 
-# Supply donor 16216 first and donor 17759 second, using their 25-kb call tables.
+# Supply library1 first and library2 second, using their 25-kb call tables.
 # This script writes the numerical QC tables and the corresponding PDF plots.
 args <- commandArgs(trailingOnly=TRUE)
-if(length(args)<3L) stop("Usage: Rscript 05_replicate_qc.R rep1_25kb.txt.gz rep2_25kb.txt.gz outdir [rep1_name=16216] [rep2_name=17759]")
+if(length(args)<3L) stop("Usage: Rscript 05_replicate_qc.R rep1_25kb.txt.gz rep2_25kb.txt.gz outdir [rep1_name=library1] [rep2_name=library2]")
 f_rep1 <- normalizePath(args[1],mustWork=TRUE)
 f_rep2 <- normalizePath(args[2],mustWork=TRUE)
 outdir <- args[3]
-rep1_name <- if(length(args)>=4L) args[4] else "16216"
-rep2_name <- if(length(args)>=5L) args[5] else "17759"
-if(!identical(c(rep1_name,rep2_name),c("16216","17759"))) stop("Supply 16216 first and 17759 second")
+rep1_name <- if(length(args)>=4L) args[4] else "library1"
+rep2_name <- if(length(args)>=5L) args[5] else "library2"
+if(!identical(c(rep1_name,rep2_name),c("library1","library2"))) stop("Supply library1 first and library2 second")
 dir.create(outdir, recursive=TRUE, showWarnings=FALSE)
 
 # Include cis interactions from one 25-kb bin separation through 5 Mb.

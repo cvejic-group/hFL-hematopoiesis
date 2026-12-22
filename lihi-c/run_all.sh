@@ -27,11 +27,11 @@ bash "$code/capture_versions.sh" "$work/software_versions"
 python3 "$code/01_run_hicup.py" "$config" "$samples"
 python3 "$code/02_make_contact_maps.py" "$config"
 # Fit each biological replicate separately at 5, 10 and 25 kb.
-for sample in 16216 17759; do
+for sample in library1 library2; do
  Rscript "$code/03_call_interactions.R" "$work/maps/$sample/$sample.hic" "$work/calls/$sample" "$sample" "${SLURM_CPUS_PER_TASK:-4}"
 done
 # Summarize library quality, then compare the two 25-kb interaction tables.
 Rscript "$code/04_library_qc.R" "$work/hicup" "$work/library_QC"
 Rscript "$code/05_replicate_qc.R" \
- "$work/calls/16216/16216_hg38_25000_AAGCTT_combinedresult.txt.gz" \
- "$work/calls/17759/17759_hg38_25000_AAGCTT_combinedresult.txt.gz" "$work/replicate_QC"
+ "$work/calls/library1/library1_hg38_25000_AAGCTT_combinedresult.txt.gz" \
+ "$work/calls/library2/library2_hg38_25000_AAGCTT_combinedresult.txt.gz" "$work/replicate_QC"
