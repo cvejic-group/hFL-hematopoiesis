@@ -1,0 +1,228 @@
+---
+title: "00.plot_qc_table"
+---
+
+```{r knitr, include = FALSE}
+DOCNAME <- "00.plot_qc_table"
+dir.create(here::here("output", DOCNAME), showWarnings = FALSE)
+
+NOW <- Sys.time()
+# Time chunks during knitting
+knitr::knit_hooks$set(timeit = function(before) {
+  if (before) {
+    print(paste("Start:", Sys.time()))
+    NOW <<- Sys.time()
+  } else {
+    print(paste("Stop:", Sys.time()))
+    print(Sys.time() - NOW)
+  }
+})
+
+knitr::opts_chunk$set(
+  autodep        = TRUE,
+  cache          = FALSE,
+  cache.lazy     = FALSE,
+  cache.comments = FALSE,
+  echo           = TRUE,
+  error          = FALSE,
+  fig.align      = "center",
+  fig.width      = 10,
+  fig.height     = 8,
+  message        = FALSE,
+  warning        = FALSE,
+  timeit         = TRUE
+)
+```
+
+## Set up
+
+```{r}
+library(tidyverse)
+library(ggridges)
+library(patchwork)
+library(cowplot)
+```
+
+```{r source, cache = FALSE}
+source(here::here("utils/plot.R"))
+source("/work/DevM_analysis/utils/colors.R")
+theme_set(publ_theme)
+```
+
+## Load data
+
+Library pseudonyms
+
+```{r}
+sam_info <- read_csv("/work/DevM_analysis/utils/sam_info.DevM.14.11.25.csv")
+libMap <- sam_info |>
+  dplyr::select(libraryID, Library = pseudoLibrary) |>
+  distinct()
+```
+
+Cell metadata
+
+```{r}
+meta <- read_csv("/work/DevM_analysis/01.annotation/10.integration_joint_clean/data/FL_wnn_cellmeta.v02.csv") |>
+  dplyr::select(
+    barcode = `...1`, libraryID,
+    nCount_RNA = `rna:nCount_RNA`, nFeature_RNA = `rna:nFeature_RNA`,
+    percent.mt = `rna:percent.mt`, percent.rb = `rna:percent.rb`,
+    nCount_peaks = `atac:nCount_peaks`, nFeature_peaks = `atac:nFeature_peaks`,
+    TSS.enrichment = `atac:TSS.enrichment`, nucleosome_signal = `atac:nucleosome_signal`
+  ) |>
+  left_join(libMap, by = "libraryID")
+```
+
+## QC metrics per library
+
+RNA
+
+```{r fig.width=6, fig.height=5}
+p1 <- ggplot(meta, aes(
+  y = log(nCount_RNA),
+  x = Library, fill = Library
+)) +
+  geom_violin() +
+  scale_fill_manual(values = godsnot_102) +
+  publ_theme +
+  labs(y = "log(# UMI)", x = NULL) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_blank()
+  )
+p2 <- ggplot(meta, aes(
+  y = log(nFeature_RNA),
+  x = Library, fill = Library
+)) +
+  geom_violin() +
+  scale_fill_manual(values = godsnot_102) +
+  publ_theme +
+  labs(y = "log(# Gene)", x = NULL) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_blank()
+  )
+p3 <- ggplot(meta, aes(
+  y = percent.mt,
+  x = Library, fill = Library
+)) +
+  geom_violin() +
+  scale_fill_manual(values = godsnot_102) +
+  publ_theme +
+  labs(y = "% mitochondria", x = NULL) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_blank()
+  )
+p4 <- ggplot(meta, aes(
+  y = percent.rb,
+  x = Library, fill = Library
+)) +
+  geom_violin() +
+  scale_fill_manual(values = godsnot_102) +
+  publ_theme +
+  labs(y = "% ribosomal", x = NULL) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 90, hjust = 1)
+  )
+
+p.rna <- p1 / p2 / p3 / p4 +
+  plot_annotation(title = "RNA")
+p.rna
+```
+
+ATAC
+
+```{r fig.width=6, fig.height=5}
+p1 <- ggplot(meta, aes(
+  y = log(nCount_peaks),
+  x = Library, fill = Library
+)) +
+  geom_violin() +
+  scale_fill_manual(values = godsnot_102) +
+  publ_theme +
+  labs(y = "log(# fragments in ATAC peaks)", x = NULL) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_blank()
+  )
+p2 <- ggplot(meta, aes(
+  y = log(nFeature_peaks),
+  x = Library, fill = Library
+)) +
+  geom_violin() +
+  scale_fill_manual(values = godsnot_102) +
+  publ_theme +
+  labs(y = "log(# ATAC Peaks)", x = NULL) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_blank()
+  )
+p3 <- ggplot(meta, aes(
+  y = TSS.enrichment,
+  x = Library, fill = Library
+)) +
+  geom_violin() +
+  scale_fill_manual(values = godsnot_102) +
+  publ_theme +
+  labs(y = "TSS enrichment", x = NULL) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_blank()
+  )
+p4 <- ggplot(meta, aes(
+  y = nucleosome_signal,
+  x = Library, fill = Library
+)) +
+  geom_violin() +
+  scale_fill_manual(values = godsnot_102) +
+  publ_theme +
+  labs(y = "Nucleosome signal", x = NULL) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 90, hjust = 1)
+  )
+
+p.atac <- p1 / p2 / p3 / p4 +
+  plot_annotation(title = "ATAC")
+p.atac
+```
+
+```{r fig.width=13, fig.height=5}
+p <- plot_grid(p.rna, p.atac)
+p
+
+ggsave2(
+  filename = here::here("output", DOCNAME, "Violin_QC_metrics_pseudonyms.pdf"),
+  width = 13, height = 5
+)
+```
+
+## Mitochondrial % per library
+
+```{r fig.width=7.5, fig.height=6}
+p <- meta |>
+  mutate(Library = factor(Library)) |>
+  ggplot(aes(x = percent.mt, y = Library, fill = Library)) +
+  stat_density_ridges(quantile_lines = TRUE, quantiles = 2) +
+  scale_y_discrete(expand = expansion(mult = c(0, 0.3))) +
+  scale_fill_manual(values = godsnot_102) +
+  publ_theme +
+  labs(x = "% mitochondria", y = NULL) +
+  theme(
+    legend.position = "none",
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank()
+  ) +
+  facet_wrap(. ~ Library, scales = "free_y", ncol = 6)
+p
+
+ggsave2(
+  filename = here::here("output", DOCNAME, "FL_MT_percent_per_lib_multi-row.pdf"),
+  width = 7.5, height = 6
+)
+```
+
+## Session info
