@@ -34,6 +34,7 @@ Expected install time: < 1 minute.
     * preprocess
     * [scavenge-smk-pipeline](https://github.com/cvejic-group/scavenge-smk-devmult)
     * analysis
+  * 05.revision-check-soupx: check done during revision; all downstream analyses use the uncorrected counts
 * `grn_analysis`: gene regulatory network (GRN) analysis with SCENIC+ and XGBoost model
   * scenicplus
   * celltype_resolved_grn

@@ -1,0 +1,96 @@
+---
+title: "soupx.wnn_umap"
+---
+
+
+```{r knitr, include = FALSE}
+DOCNAME <- "soupx.wnn_umap"
+dir.create(here::here("output", DOCNAME), showWarnings = FALSE)
+
+NOW <- Sys.time()
+# Time chunks during knitting
+knitr::knit_hooks$set(timeit = function(before) {
+  if (before) {
+    print(paste("Start:", Sys.time()))
+    NOW <<- Sys.time()
+  } else {
+    print(paste("Stop:", Sys.time()))
+    print(Sys.time() - NOW)
+  }
+})
+
+knitr::opts_chunk$set(
+  autodep        = TRUE,
+  cache          = FALSE,
+  cache.lazy     = FALSE,
+  cache.comments = FALSE,
+  echo           = TRUE,
+  error          = FALSE,
+  fig.align      = "center",
+  fig.width      = 10,
+  fig.height     = 8,
+  message        = FALSE,
+  warning        = FALSE,
+  timeit         = TRUE
+)
+```
+
+## Set up
+
+```{r}
+library(tidyverse)
+
+# plot
+library(ggrastr)
+library(cowplot)
+
+# srat
+library(Seurat)
+```
+
+```{r source, cache = FALSE}
+source(here::here("utils/plot.R"))
+theme_set(publ_theme)
+source("/work/DevM_analysis/utils/colors.R")
+```
+
+## Load data
+
+```{r}
+srat <- readRDS("/work/DevM_analysis/07.mixture/soupx_wnn/data/FL_rna_clustered.v00.rds")
+umap_wnn <- read_csv("/work/DevM_analysis/07.mixture/soupx_wnn/data/FL_wnn_umap.csv")
+```
+
+```{r}
+df <- srat@meta.data |>
+  rownames_to_column("barcode") |>
+  left_join(umap_wnn, by = "barcode") |>
+  mutate(
+    celltype = str_replace_all(anno_wnn_v51, "LMPP", "LMP"),
+    celltype = factor(celltype, levels = names(annot2col))
+  ) |>
+  droplevels()
+
+# points buried
+set.seed(1)
+d4p <- df |> slice_sample(prop = 1)
+```
+
+## WNN UMAP
+
+```{r fig.width=10, fig.height=8}
+p <- d4p |>
+  ggplot(aes(x = WNN_UMAP_1, y = WNN_UMAP_2, color = celltype)) +
+  ggrastr::rasterize(geom_point(size = .5, stroke = 0), dpi = 600) +
+  scale_color_manual(values = annot2col) +
+  guides(color = guide_legend(override.aes = list(size = 5))) +
+  small_axis(label = "wnnUMAP", fix_coord = FALSE)
+p
+
+ggsave2(
+  filename = here::here("output", DOCNAME, "FL_wnn_umap_cluster.pdf"),
+  width = 10, height = 8
+)
+```
+
+## Session info

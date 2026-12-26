@@ -8,6 +8,7 @@ This folder collects multi-modal annotation, integration, and regulatory annotat
 - `02.multivi`: MultiVI model preparation, training, and visualization for joint RNA+ATAC integration across all PCWs.
 - `03.archr`: ArchR-based ATAC annotation, peak calling, motif enrichment, peak-to-gene linking, and export utilities.
 - `04.scavenge`: SCAVENGE GWAS trait relevance score workflows and ArchR-to-SummarizedExperiment export.
+- `05.revision-check-soupx`: check done during revision, repeating the WNN integration with SoupX-corrected RNA counts (same cells and ATAC data). All downstream analyses use the uncorrected counts.
 
 
 ## Key compute environment
